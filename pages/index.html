@@ -1,0 +1,2101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>파한뿌리 - 리더들의 나눔 공동체</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@100;200;300;400&family=Cormorant+Garamond:ital,wght@0,300;1,300&family=Noto+Serif+KR:wght@200;300&display=swap" rel="stylesheet">    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+    <link rel="stylesheet" href="style.css">
+    
+    <style>
+        :root {
+            --primary: #2d5a27;
+            --secondary: #4CAF50;
+            --bg-light: #fbfaf8;
+            --text-main: #222;
+            --transition: all 0.5s cubic-bezier(0.165, 0.84, 0.44, 1);
+            --gold: #d4af37;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Pretendard', sans-serif;
+            color: var(--text-main); 
+            background-color: var(--bg-light);
+            line-height: 1.8; 
+            word-break: keep-all;
+        }
+
+        /* 네비게이션 */
+        nav {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 8%; height: 90px; background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(20px); position: fixed; width: 100%;
+            top: 0; z-index: 1000; border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        .nav-logo { font-weight: 800; font-size: 1.5rem; color: var(--primary); font-family: 'Noto Serif KR', serif; letter-spacing: 1px; }
+        .nav-menu { display: flex; gap: 35px; list-style: none; }
+        .nav-menu a { font-weight: 600; font-size: 0.95rem; color: #555; text-decoration: none; transition: var(--transition); }
+        .nav-menu a:hover { color: var(--primary); }
+        /* nav-menu 안의 a 태그 중 active 클래스가 있는 경우 */
+.nav-menu a.active {
+    color: var(--primary) !important; /* 브랜드 색상으로 변경 */
+    font-weight: 800 !important;      /* 글씨를 아주 진하게 */
+    border-bottom: 2px solid var(--primary); /* 하단에 선을 추가해 강조 가능 */
+    padding-bottom: 5px;
+}
+
+        /* 좌측 인터뷰어 사이드바 */
+        #ai-interviewer-sidebar {
+            position: fixed;
+            bottom: 20px;   /* 화면 하단에서 20px 띄움 */
+            left: 20px;     /* 화면 좌측에서 20px 띄움 */
+            width: 350px;   /* 적절한 너비 설정 */
+            height: 500px;  /* 적절한 높이 설정 */
+            z-index: 9999;  /* 다른 요소보다 항상 위에 있도록 설정 */
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            
+            /* 입력 시 흔들리지 않도록 트랜지션 고정 */
+            transition: none !important; 
+        }
+        .interviewer-title { font-family: 'Noto Serif KR', serif; color: var(--primary); font-size: 1.1rem; margin-bottom: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+        .mic-btn {
+            width: 100%; padding: 15px; background: var(--primary); color: white;
+            border: none; border-radius: 15px; cursor: pointer; transition: 0.3s;
+            font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        .mic-btn.recording {
+            background: #e74c3c !important; /* 녹음 중일 땐 빨간색 */
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; } }
+        
+        /* 우측 고정 설문 버튼 */
+        #fixed-survey-side {
+            position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 1500;
+            background: var(--primary); color: white; padding: 30px 12px;
+            writing-mode: vertical-rl; border-radius: 20px 0 0 20px;
+            cursor: pointer; font-weight: 700; letter-spacing: 2px;
+            box-shadow: -5px 0 20px rgba(0,0,0,0.1); transition: var(--transition);
+        }
+
+/* --- Hero Section 전체 복구 --- */
+/* Hero 섹션 기본 레이아웃 */
+.hero {
+    width: 100%;
+    height: 90vh; /* 화면의 90%만 차지 (하단 여백 방지) */
+    position: relative;
+    overflow: hidden;
+    background: #fff; /* 베이스 배경을 흰색으로 변경 */
+    margin: 0;
+    padding: 0;
+}
+
+.heroSwiper {
+    width: 100%;
+    height: 100%;
+    display: block; /* 이미지 하단 빈틈 제거 */
+}
+
+.swiper-slide {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.slide-bg {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background-size: cover;
+    background-position: center;
+    z-index: 1;
+}
+
+.hero-overlay {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.4); /* 이미지 어둡게 조절 */
+    z-index: 2;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 3;
+    text-align: center;
+    color: #fff;
+}
+
+.hero-content .label {
+    font-size: 0.9rem;
+    letter-spacing: 3px;
+    color: var(--gold);
+    margin-bottom: 20px;
+    display: block;
+}
+
+.hero-content h1 {
+    font-size: clamp(2rem, 5vw, 4rem);
+    font-weight: 300;
+    line-height: 1.3;
+    margin-bottom: 20px;
+}
+
+.hero-content h1 strong {
+    font-weight: 700;
+    color: #fff;
+}
+
+/* 페이지네이션 스타일 */
+.swiper-pagination-bullet {
+    background: #fff !important;
+    opacity: 0.6;
+}
+.swiper-pagination-bullet-active {
+    background: var(--primary) !important;
+    opacity: 1;
+}
+/* --- High-End Process Section --- */
+.process-section {
+    padding: 60px 10% 150px 10%; /* 상단 padding을 150px -> 60px로 대폭 줄임 */
+    margin-top: 0 !important;    /* 혹시 모를 마진 제거 */
+    background: #fff;
+    position: relative;
+    display: block;
+}
+
+        .section-header {
+            text-align: left;
+            margin-bottom: 80px;
+        }
+
+        .section-header h2 {
+            font-family: 'Noto Serif KR', serif;
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        .section-header .line {
+            width: 60px;
+            height: 4px;
+            background: var(--secondary);
+            border-radius: 2px;
+        }
+
+        .process-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); /* 2x2 그리드로 변경하여 더 웅장하게 */
+            gap: 40px;
+        }
+
+        .process-card {
+            position: relative;
+            padding: 60px;
+            background: #fbfaf8;
+            border-radius: 40px;
+            border: 1px solid #f0eee9;
+            text-align: left;
+            transition: var(--transition);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 320px;
+        }
+
+        .process-card:hover {
+            transform: translateY(-15px);
+            background: #fff;
+            box-shadow: 0 30px 60px rgba(45, 90, 39, 0.08);
+            border-color: var(--secondary);
+        }
+
+        .process-number {
+            position: absolute;
+            right: 40px;
+            top: 40px;
+            font-size: 5rem;
+            font-weight: 800;
+            color: rgba(45, 90, 39, 0.03); /* 배경 숫자 효과 */
+            line-height: 1;
+        }
+
+        .process-card .icon-box {
+            width: 60px;
+            height: 60px;
+            background: var(--primary);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: #fff;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 20px rgba(45, 90, 39, 0.2);
+        }
+
+        .process-card h4 {
+            font-size: 1.8rem;
+            font-family: 'Noto Serif KR', serif;
+            color: #111;
+            margin-bottom: 15px;
+        }
+
+        .process-card p {
+            font-size: 1.1rem;
+            color: #666;
+            line-height: 1.6;
+        }
+
+
+@media (max-width: 768px) {
+    /* 기존 공통 모바일 스타일 */
+    .process-grid { grid-template-columns: 1fr; }
+    .hero-content h1 { font-size: 2.2rem; }
+
+    /* 네비게이션 바 레이아웃 정렬 */
+    nav { 
+        padding: 0 5%; 
+        height: 60px !important;
+        display: flex; 
+        justify-content: space-between; 
+        align-items: center; 
+        position: relative;
+    }
+
+    /* 햄버거 버튼 (정교화된 디자인) */
+    .menu-toggle {
+        display: flex !important;
+        flex-direction: column;
+        justify-content: space-between;
+        width: 24px;
+        height: 18px;
+        cursor: pointer;
+        z-index: 1001; /* 메뉴보다 위에 위치 */
+        transition: 0.3s;
+    }
+
+    .bar {
+        display: block;
+        width: 100%;
+        height: 2px;
+        background-color: var(--primary);
+        transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border-radius: 2px;
+    }
+
+
+    /* 햄버거 -> X자 변형 애니메이션 */
+    .menu-toggle.active .bar:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+    .menu-toggle.active .bar:nth-child(2) { opacity: 0; transform: translateX(20px); }
+    .menu-toggle.active .bar:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+    .nav-menu {
+        position: fixed;
+        top: 0;
+        right: -100%; /* 초기 상태: 화면 밖 */
+        width: 70%;
+        height: 100vh;
+        background: #ffffff;
+        padding: 100px 0 30px;
+        box-shadow: -10px 0 30px rgba(0,0,0,0.1);
+        transition: 0.5s cubic-bezier(0.165, 0.84, 0.44, 1);
+        z-index: 2050; 
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .nav-menu.active {
+        right: 0; /* 활성화 시 화면 진입 */
+    }
+
+    .nav-menu li {
+        margin: 0;
+        padding: 0;
+        text-align: center;
+        list-style: none;
+    }
+
+    .nav-menu li a {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-main);
+            padding: 10px 20px;
+        }
+
+    .nav-menu li a:hover {
+        background: rgba(45, 90, 39, 0.08);
+        color: var(--primary);
+    }
+
+    .nav-menu li:first-child a {
+        padding-top: 20px;
+    }
+
+    .nav-menu li:last-child a {
+        padding-bottom: 20px;
+    }
+
+}
+
+        /* 챗봇 고정 (디자인 유지) */
+/* 1. 전체 컨테이너: 밑에 추가될 글자 공간을 고려해 바닥 여백을 50px로 올립니다 */
+/* 1. 전체 위치: 오른쪽 구석으로 강제 고정 */
+#chatbot-wrapper {
+    position: fixed !important;
+    bottom: 60px !important;
+    right: 30px !important;
+    left: auto !important; /* 왼쪽으로 쏠리는 현상 원천 차단 */
+    width: 80px !important; 
+    z-index: 9999 !important;
+}
+
+/* 2. 런처 버튼: 중앙 겹침 방지 및 글자 표시 */
+#chatbot-launcher {
+    position: relative !important;
+    width: 80px !important;
+    height: 80px !important;
+    border-radius: 50% !important;
+    background: #fff !important;
+    border: 3px solid #4CAF50 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: visible !important;
+    cursor: pointer !important;
+    padding: 0 !important;
+}
+
+/* 3. 버튼 밑 CHATBOT 글자 */
+#chatbot-launcher::after {
+    content: 'CHATBOT' !important;
+    position: absolute !important;
+    bottom: -25px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    color: #2d5a27 !important;
+    white-space: nowrap !important;
+}
+
+/* 4. 채팅창: "요정도" 아담한 사이즈로 고정 (핵심) */
+#chatbot-window {
+    position: fixed !important;
+    bottom: 155px !important; /* 버튼 위 여백 */
+    right: 40px !important;
+    left: auto !important; /* 왼쪽 쏠림 방지 */
+    
+    /* 너비와 높이를 확 줄였습니다 */
+    width: 290px !important;  
+    height: 420px !important; 
+    
+    background: #fff !important;
+    border-radius: 20px !important;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1) !important;
+    display: none; 
+    flex-direction: column;
+    overflow: hidden !important;
+    z-index: 10000 !important;
+}
+
+/* 2. 전송 영역 레이아웃 최적화 (잘림 방지) */
+.chat-input-area {
+    display: flex !important;
+    padding: 12px !important;
+    background: #fff !important;
+    border-top: 1px solid #eee !important;
+    gap: 8px !important;
+    flex-shrink: 0 !important; /* 이 영역이 찌그러지지 않게 고정 */
+    align-items: center !important;
+}
+
+#user-input {
+    flex: 1 !important;
+    min-width: 0 !important; /* flex 박스 내에서 input 너비 버그 방지 */
+    padding: 10px 15px !important;
+    border: 1px solid #eee !important;
+    border-radius: 20px !important;
+    font-size: 14px !important;
+    outline: none !important;
+}
+
+.send-btn {
+    flex-shrink: 0 !important; /* 전송 버튼이 작아지지 않게 고정 */
+    background: var(--primary) !important;
+    color: #fff !important;
+    border: none !important;
+    padding: 10px 15px !important;
+    border-radius: 15px !important;
+    cursor: pointer !important;
+    font-weight: 700 !important;
+    white-space: nowrap !important; /* 글자 줄바꿈 방지 */
+}
+
+        .baby-pa { position: relative; width: 45px; height: 55px; }
+        .pa-leaf { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 14px; height: 24px; background: #2E7D32; border-radius: 50% 50% 10% 10%; }
+        .pa-body { position: absolute; bottom: 0; width: 40px; height: 38px; background: #fff; border: 3px solid #2E7D32; border-radius: 50%; left: 2.5px; }
+        .pa-eyes { position: absolute; top: 13px; left: 8px; width: 24px; display: flex; justify-content: space-around; }
+        .pa-eyes::after, .pa-eyes::before { content:''; width: 5px; height: 5px; background: #333; border-radius: 50%; }
+        .pa-blusher { position: absolute; top: 19px; left: 4px; width: 32px; display: flex; justify-content: space-between; }
+        .pa-blusher::after, .pa-blusher::before { content:''; width: 8px; height: 5px; background: #ffb6c1; border-radius: 50%; filter: blur(1.5px); opacity: 0.8; }
+        .pa-smile { position: absolute; bottom: 8px; left: 15px; width: 10px; height: 5px; border-bottom: 2.5px solid #333; border-radius: 0 0 10px 10px; }
+        .chat-header { background: var(--primary); color: #fff; padding: 20px; font-weight: 700; display: flex; justify-content: space-between; }
+        .chat-messages { flex: 1; padding: 20px; overflow-y: auto; background: #f9f9f9; display: flex; flex-direction: column; gap: 15px; font-size: 0.9rem; }
+        .bot-msg { background: #fff; padding: 12px 16px; border-radius: 20px 20px 20px 5px; align-self: flex-start; max-width: 85%; border: 1px solid #eee; }
+        .user-msg { background: var(--primary); color: #fff; padding: 12px 16px; border-radius: 20px 20px 5px 20px; align-self: flex-end; max-width: 85%; }
+
+        /* 모달 */
+/* 1. 배경 레이어: 화면 정중앙 정렬 */
+#modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(13, 26, 13, 0.85); 
+    z-index: 3000;
+    display: none; /* JS로 열 때 flex로 변경됨 */
+    align-items: center;     /* 수직 중앙 */
+    justify-content: center; /* 수평 중앙 */
+    backdrop-filter: blur(15px);
+    padding: 20px; /* 모바일에서 끝에 붙지 않게 여백 */
+}
+
+/* 2. 설문지 창: 크기 고정 및 내부 스크롤 */
+.modal-content {
+    background: #fff;
+    padding: 30px;
+    border-radius: 30px;
+    width: 100%;
+    max-width: 500px; /* 너무 넓지 않게 고정 */
+    max-height: 90vh; /* 화면 높이의 90%까지만 차지 (넘어가면 스크롤) */
+    overflow-y: auto; /* 내용이 많으면 창 안에서 스크롤 */
+    box-shadow: 0 40px 100px rgba(0,0,0,0.3);
+    position: relative;
+    box-sizing: border-box; /* 패딩이 너비에 포함되도록 */
+    display: block; /* 내부 요소들을 순서대로 배치 */
+}
+
+/* 3. 제출 버튼: 창 하단에 예쁘게 안착 */
+.mic-btn {
+    width: 100% !important; /* 창 너비에 100% 맞춤 */
+    margin-top: 25px !important;
+    padding: 15px !important;
+    background-color: #2d5a27 !important;
+    color: white !important;
+    border: none !important;
+    border-radius: 15px !important;
+    font-size: 1rem !important;
+    font-weight: bold !important;
+    cursor: pointer !important;
+    position: relative !important; /* 튀어나가는 것 방지 */
+    left: 0 !important;
+    transform: none !important;
+    box-sizing: border-box !important;
+}
+
+.close-modal-btn {
+    position: absolute; top: 25px; right: 25px;
+    background: #f0f0f0; border: none; width: 40px; height: 40px;
+    border-radius: 50%; cursor: pointer; font-size: 20px; transition: 0.3s;
+}
+
+.close-modal-btn:hover { background: var(--primary); color: white; transform: rotate(90deg); }
+
+/* --- 설문지 폼 그룹 기본 스타일 --- */
+.form-group label {
+    font-size: 0.85rem; 
+    font-weight: 800; 
+    color: var(--primary);
+    text-transform: uppercase; 
+    letter-spacing: 1px; 
+    margin-bottom: 6px; 
+    display: block;
+    line-height: 1.5; /* 줄 간격 확보 */
+}
+
+/* --- 라벨 안의 가이드 문구 (small 태그) 설정 --- */
+.form-group label small {
+    display: block; /* 강제 줄바꿈 */
+    text-transform: none; /* 대문자 방지 */
+    letter-spacing: 0; /* 자간 초기화 */
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: #888; /* 안내 문구는 부드러운 회색 */
+    margin-top: 4px;
+}
+
+/* --- 입력창 및 텍스트에어리어 통합 스타일 --- */
+ /* 폼 그룹 간격 최적화 (한 화면에 더 많이 보이게) */
+.form-group {
+    margin-bottom: 12px;
+}
+/* --- 모든 입력 및 선택창 크기 통일 --- */
+.form-group input[type="text"],
+.form-group input[type="tel"],
+.form-group textarea,
+.custom-select,
+.emoji-trigger {
+    width: 100% !important;
+    height: 45px !important; /* 높이 통일 (textarea 제외) */
+    padding: 0 15px !important;
+    border: 1px solid #e0e0e0 !important;
+    border-radius: 12px !important;
+    background: #fbfbfb !important;
+    font-size: 16px !important;
+    box-sizing: border-box !important; /* 패딩 포함 너비 계산 */
+    display: flex !important;
+    align-items: center !important;
+    transition: 0.3s !important;
+}
+
+/* --- 텍스트 에어리어만 높이 예외 설정 --- */
+.form-group textarea {
+    height: 100px !important; /* 경력사항은 넉넉하게 */
+    padding: 15px !important; /* 줄바꿈 고려 */
+    line-height: 1.5 !important;
+    resize: none !important;
+}
+
+/* --- 선택창(Select) 화살표 간격 조정 --- */
+.custom-select {
+    cursor: pointer !important;
+    appearance: none !important; /* 기본 화살표 제거 */
+    -webkit-appearance: none !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'%3E%3Cpath fill='%23888' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 15px center !important;
+}
+
+/* --- 포커스 시 테두리 색상 강조 --- */
+.form-group input:focus, 
+.form-group textarea:focus,
+.custom-select:focus,
+.emoji-trigger:hover {
+    border-color: var(--primary) !important;
+    background: #fff !important;
+    outline: none !important;
+    box-shadow: 0 4px 12px rgba(45, 90, 39, 0.08) !important;
+}
+
+/* 팝업 배경 */
+/* 팝업 배경 - 최상단 배치 */
+.emoji-overlay {
+    position: fixed !important;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 10000 !important; /* 설문지 모달보다 높게 */
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 팝업 박스 - 잘림 방지 */
+.emoji-popup-content {
+    background: #fff;
+    padding: 20px;
+    border-radius: 24px;
+    width: 90%;
+    max-width: 320px; /* 너무 넓지 않게 */
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+}
+@keyframes popupScale {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.emoji-popup-content h3 {
+    margin-bottom: 20px;
+    font-size: 1.1rem;
+    color: #333;
+}
+
+/* 이모지 그리드 (잘림 방지 핵심) */
+.emoji-selector {
+    display: grid !important;
+    grid-template-columns: repeat(5, 1fr) !important;
+    gap: 10px !important;
+    margin-top: 15px;
+}
+
+.emoji-option {
+    font-size: 24px !important;
+    aspect-ratio: 1/1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    background: #f8f9fa;
+    border-radius: 12px;
+}
+
+.emoji-option:hover { background: #e8f5e9; transform: scale(1.1); }
+
+.close-popup-btn {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    background: #eee;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+}
+/* 드롭다운(Select) 디자인 커스텀 */
+.custom-select {
+    width: 100%;
+    padding: 12px 15px;
+    border: 2px solid #e0e0e0;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-family: 'Pretendard', sans-serif;
+    color: var(--text-main);
+    background-color: white;
+    cursor: pointer;
+    transition: var(--transition);
+    appearance: none; /* 브라우저 기본 화살표 숨기기 */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%232d5a27' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 15px center;
+    background-size: 18px;
+}
+
+.custom-select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(45, 90, 39, 0.1);
+}
+
+.custom-select:invalid {
+    color: #999; /* 선택 전 안내 문구 색상 */
+}
+
+
+/* AI 인터뷰어 왼쪽 하단 고정 스타일 */
+/* 1. AI 인터뷰어 옆으로 숨겨지는 고정 스타일 */
+.hero-ai-chat {
+    position: fixed;
+    bottom: 30px;
+    left: -320px; /* 본체를 왼쪽 밖으로 충분히 숨김 */
+    width: 340px;
+    background: white;
+    border-radius: 0 25px 25px 0; /* 오른쪽만 둥글게 해서 벽에 붙은 느낌 */
+    box-shadow: 5px 0 25px rgba(0,0,0,0.15);
+    z-index: 2000;
+    padding: 20px;
+    transition: left 0.5s cubic-bezier(0.165, 0.84, 0.44, 1);
+    border: 1px solid rgba(45, 90, 39, 0.1);
+    cursor: default; /* 내부 입력창이 있으므로 커서는 기본으로 */
+}
+
+/* 마우스를 올리거나 active 클래스가 붙으면 나타남 */
+.hero-ai-chat:hover,
+.hero-ai-chat.active {
+    left: 0; /* 화면 왼쪽 끝에 딱 붙음 (또는 10px 정도로 조절 가능) */
+}
+
+/* 숨겨져 있을 때 보일 손잡이 (탭) */
+.hero-ai-chat::after {
+    content: "💬 AI 인터뷰";
+    position: absolute;
+    right: -75px; /* 탭이 본체 오른쪽에 튀어나오도록 */
+    top: 50%;
+    transform: translateY(-50%) rotate(90deg);
+    background: #2d5a27; /* 파한뿌리 초록색 직접 지정 */
+    color: white;
+    padding: 10px 20px;
+    border-radius: 15px 15px 0 0;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer; /* 탭은 클릭하고 싶게 손가락 모양으로 */
+    box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+}
+
+.chat-bubble-ai {
+    background: #f4f9f4; /* 약간 더 밝은 초록빛으로 조정 */
+    padding: 14px;
+    border-radius: 18px 18px 18px 5px;
+    margin-bottom: 12px;
+    font-size: 0.92rem;
+    color: var(--primary);
+    font-weight: 600;
+    line-height: 1.5;
+    border-left: 3px solid var(--secondary); /* 포인트 라인 추가 */
+}
+
+.chat-input-box {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.chat-input-box input {
+    padding: 12px;
+    border-radius: 12px;
+    border: 1.5px solid #eee;
+    outline: none;
+    font-family: inherit;
+}
+
+/* 녹음 중 애니메이션 */
+.mic-pulse {
+    animation: mic-shadow 1.5s infinite;
+    background: #e74c3c !important;
+}
+
+@keyframes mic-shadow {
+    0% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.4); }
+    70% { box-shadow: 0 0 0 10px rgba(231, 76, 60, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0); }
+}
+/* --- High-End Quality Footer --- */
+        footer {
+            background: #111111; /* 깊이 있는 블랙 */
+            color: #ffffff;
+            padding: 100px 8% 50px;
+            font-family: 'Pretendard', sans-serif;
+        }
+
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr; /* 레이아웃 분할 */
+            gap: 50px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 60px;
+        }
+
+        .footer-brand .logo-text {
+            font-family: 'Noto Serif KR', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: 4px;
+            color: var(--secondary); /* 포인트 컬러 */
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .footer-brand p {
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.6);
+            line-height: 1.8;
+            max-width: 350px;
+        }
+
+        .footer-link-group h4 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+            color: #fff;
+            position: relative;
+        }
+
+        .footer-link-group h4::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -8px;
+            width: 20px;
+            height: 2px;
+            background: var(--primary);
+        }
+
+        .footer-link-group ul li {
+            margin-bottom: 12px;
+        }
+
+        .footer-link-group ul li a {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+
+        .footer-link-group ul li a:hover {
+            color: var(--secondary);
+            padding-left: 5px;
+        }
+
+        .footer-bottom {
+            padding-top: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.3);
+            letter-spacing: 0.5px;
+        }
+
+        .footer-sns {
+            display: flex;
+            gap: 20px;
+        }
+
+        .footer-sns a {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            color: #fff;
+        }
+
+        .footer-sns a:hover {
+            background: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        @media (max-width: 992px) {
+            .footer-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+
+        /* --- 모바일 대응 (Max-width: 768px) --- */
+    @media (max-width: 768px) {
+        .process-grid { grid-template-columns: 1fr; } /* 무조건 1열 */
+        .emoji-option { font-size: 22px !important; }
+        .emoji-selector { gap: 8px !important; }
+        .emoji-popup-content { width: 85%; padding: 20px; }
+        .emoji-option { font-size: 24px !important; }
+        /* 모바일에서는 좌측 인터뷰어 탭 크기 조정 */
+        .hero-ai-chat { width: 280px; left: -260px; }
+        .hero-ai-chat::after { right: -78px; font-size: 11px; }
+
+        /* 모바일에서 챗봇 런처 크기 약간 축소 */
+        /* 챗봇 런처 고정 */
+            #chatbot-wrapper { z-index: 2000 !important; }
+            #chatbot-launcher { width: 65px; height: 65px; }
+        .baby-pa { transform: scale(0.8); }
+
+        footer { padding: 60px 5% 30px; }
+        .footer-container { grid-template-columns: 1fr; gap: 40px; text-align: center; }
+        .footer-bottom { flex-direction: column; gap: 20px; text-align: center; }
+        .footer-brand p { margin: 0 auto 20px; }
+        .footer-link-group h4::after { left: 50%; transform: translateX(-50%); }
+    }
+
+    /* 애니메이션 및 기타 */
+    .mic-pulse { animation: mic-shadow 1.5s infinite; background: #e74c3c !important; }
+    @keyframes mic-shadow {
+        0% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.4); }
+        70% { box-shadow: 0 0 0 10px rgba(231, 76, 60, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0); }
+    }
+
+    /* 모바일 최적화 미디어 쿼리 */
+@media screen and (max-width: 768px) {
+    /* 1. 패딩 및 폰트 사이즈 조정 */
+    section {
+        padding: 60px 5% !important; /* 모바일에서는 여백을 줄임 */
+    }
+    h2 {
+        font-size: 1.8rem !important; /* 제목 크기 축소 */
+    }
+    
+    /* 2. 그리드 레이아웃을 1열로 변경 */
+    .business-impact-stats div[style*="grid-template-columns"],
+    .media-archive div[style*="grid-template-columns"],
+    .quarterly-meet div[style*="display: flex"] {
+        grid-template-columns: 1fr !important;
+        display: block !important;
+    }
+    
+    /* 3. 분기별 모임 섹션 이미지/카드 정렬 */
+    .quarterly-meet div {
+        min-width: 100% !important;
+        margin-bottom: 20px;
+    }
+
+@media screen and (max-width: 768px) {
+.hero-ai-chat {
+        position: fixed !important;
+        /* 왼쪽으로 숨기기 */
+        left: -290px !important; 
+        bottom: 80px !important; /* 챗봇 버튼과 겹치지 않게 높이 조절 */
+        width: 320px !important;
+        height: auto !important;
+        min-height: 250px !important;
+        border-radius: 0 25px 25px 0 !important; /* 오른쪽만 둥글게 */
+        background: #ffffff !important;
+        box-shadow: 5px 5px 20px rgba(0,0,0,0.15) !important;
+        transition: left 0.4s cubic-bezier(0.165, 0.84, 0.44, 1) !important;
+        z-index: 2500 !important;
+        padding: 20px !important;
+    }
+
+    /* 활성화 시 왼쪽에서 나타남 */
+    .hero-ai-chat.active {
+        left: 0 !important;
+    }
+
+    /* 모바일용 왼쪽 세로 탭 디자인 */
+    .hero-ai-chat::after {
+        content: "💬 AI 인터뷰" !important;
+        position: absolute !important;
+        right: -75px !important; /* 탭만 밖으로 튀어나오게 */
+        top: 50% !important;
+        left: auto !important;
+        transform: translateY(-50%) rotate(90deg) !important;
+        background: #2d5a27 !important;
+        padding: 10px 20px !important;
+        border-radius: 15px 15px 0 0 !important;
+        font-size: 12px !important;
+        width: auto !important;
+        height: auto !important;
+        white-space: nowrap !important;
+    }
+
+    /* 챗봇(우측)과 AI 인터뷰어(좌측)의 동선을 분리하여 편의성 증대 */
+}
+
+    /* 챗봇과 겹치지 않게 하단 여백 조정 */
+    #chatbot-wrapper {
+        bottom: 20px;
+        right: 20px;
+    }
+
+    /* 입력창 클릭 시 확대 방지를 위해 16px로 고정 */
+/* 채팅창 내부 메시지 영역이 넘치지 않도록 방어 */
+.chat-messages {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch; /* iOS 부드러운 스크롤 */
+}
+
+/* 입력 영역 높이 고정 */
+.chat-input-area {
+    min-height: 60px;
+    background: #fff;
+}
+    .form-group input, 
+    .form-group textarea {
+        font-size: 16px !important;
+    }
+}
+
+    #chatbot-launcher {
+        width: 65px;
+        height: 65px;
+    }
+
+#chatbot-window {
+        right: 25px !important; /* 모바일은 여백을 살짝 줄임 */
+        width: 280px !important;
+    }
+
+    /* 모바일에서 입력창 글자 크기 조정 (확대 방지) */
+    #user-input {
+        font-size: 16px !important;
+    }
+    /* 푸터 링크 터치 영역 확대 */
+    .footer-link-group ul li {
+        margin-bottom: 20px;
+    }
+
+
+    </style>
+
+    <link href="https://cdn.jsdelivr.net/npm/@n8n/chat/dist/style.css" rel="stylesheet" />
+<script type="module">
+  import { createChat } from 'https://cdn.jsdelivr.net/npm/@n8n/chat/dist/chat.bundle.es.js';
+
+  createChat({
+    webhookUrl: 'https://kimhyunjin0730.app.n8n.cloud/webhook/chatbot',
+    webhookConfig: {
+      method: 'POST'
+    },
+    showWelcomeMessage: true,
+    welcomeMessage: '안녕하세요! 무엇을 도와드릴까요?',
+    title: '고객 지원 챗봇',
+    mainColor: '#ff6d5a', // 브랜드 색상에 맞춰 수정
+  });
+</script>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    
+</head>
+<body>
+
+<nav>
+    <a href="index.html" class="nav-logo" style="text-decoration: none;">
+        PAHANPURI
+    </a>
+
+    <div class="menu-toggle" id="mobile-menu-btn" onclick="toggleMobileMenu()">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+    </div>
+
+    <ul class="nav-menu" id="nav-menu">
+        <li><a href="index.html" class="active">홈 </a></li>
+        <li><a href="about.html">소개</a></li>
+        <li><a href="members.html">회원네트워크</a></li>
+        <li><a href="activities.html">활동기록</a></li>
+        <li><a href="board.html">게시판</a></li>
+        <li><a href="contact.html">문의하기</a></li>
+            <li>
+        <a href="mypage.html" style="background: #e8f5e9; color: #2d5a27; padding: 8px 18px; border-radius: 50px; font-weight: 700; text-decoration: none; border: 1px solid #c8e6c9;">
+            👤 정보관리
+        </a>
+    </li>
+    </ul>
+</nav>
+
+<header class="hero">
+    <div class="swiper heroSwiper">
+        <div class="swiper-wrapper">
+            <div class="swiper-slide">
+                <div class="slide-bg" style="background: linear-gradient(135deg, #2d4a3e 0%, #1a2e25 100%);"></div>
+    <div class="hero-overlay" style="background: rgba(0,0,0,0.2);"></div> <div class="hero-content">
+                    <span class="label" data-aos="fade-up" data-aos-delay="200">NOBLESS OBLIGE</span>
+                    <h1 data-aos="fade-up" data-aos-delay="400">헌신이 뿌리가 되는<br>리더들의 진짜 연대</h1>
+                    <p data-aos="fade-up" data-aos-delay="600">청량리 연탄 나눔부터 무료 배식까지, 낮은 곳에서 시작합니다.</p>
+                </div>
+            </div>
+            <div class="swiper-slide">
+                <div class="slide-bg" style="background-image: url('https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&q=80&w=2000')"></div>
+                <div class="hero-overlay"></div>
+                <div class="hero-content">
+                    <span class="label" data-aos="fade-up" data-aos-delay="200">INTELLECTUAL SOLIDARITY</span>
+                    <h1 data-aos="fade-up" data-aos-delay="400">전문 지식의 공유로<br>사회의 빈틈을 채우다</h1>
+                    <p data-aos="fade-up" data-aos-delay="600">사회 각계각층의 리더들이 모여 더 나은 세상을 설계합니다.</p>
+                </div>
+            </div>
+            <div class="swiper-slide">
+                <div class="slide-bg" style="background-image: url('https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&q=80&w=2000')"></div>
+                <div class="hero-overlay"></div>
+                <div class="hero-content">
+                    <span class="label" data-aos="fade-up" data-aos-delay="200">SUSTAINABLE IMPACT</span>
+                    <h1 data-aos="fade-up" data-aos-delay="400">작지만 위대한 선행의 시작<br>파한뿌리가 만드는 변화</h1>
+                    <p data-aos="fade-up" data-aos-delay="600">일회성을 넘어 삶의 양식이 되는 지속 가능한 나눔의 공동체</p>
+                </div>
+            </div>
+        </div>
+        <div class="swiper-pagination"></div>
+    </div>
+
+    <div id="hero-ai-chat" class="hero-ai-chat">
+        <div class="chat-bubble-ai" id="ai-response">
+            "안녕하세요! 먼저 성함이 어떻게 되시나요?"
+        </div>
+        <div class="chat-input-box">
+            <input type="text" id="chat-input" placeholder="이름을 입력하거나 말씀해주세요...">
+            <div style="display: flex; gap: 8px;">
+                <button id="chat-mic-btn" class="mic-btn" style="flex: 1; padding: 12px;">
+                    <i class="fas fa-microphone"></i> <span id="mic-text">음성</span>
+                </button>
+                <button id="chat-next-btn" class="mic-btn" style="flex: 1; padding: 12px; background: var(--secondary);">
+                    <i class="fas fa-paper-plane"></i> 확인
+                </button>
+            </div>
+            <div id="chat-status" style="font-size: 0.7rem; color: #999; text-align: center; margin-top: 5px;"></div>
+        </div>
+    </div>
+</header>
+
+<div id="fixed-survey-side" onclick="openModal()">기초 참여 설문</div> 
+
+<section class="process-section">
+        <div class="section-header" data-aos="fade-right">
+            <h2>진심을 나누는 과정</h2>
+            <div class="line"></div>
+        </div>
+
+        <div class="process-grid">
+            <div class="process-card" data-aos="fade-up" data-aos-delay="100">
+                <div class="process-number">01</div>
+                <div>
+                    <div class="icon-box">🧱</div>
+                    <h4>현장 봉사 참여</h4>
+                    <p>청량리 연탄 나눔, 무료 배식 등 리더들이 직접 몸으로 부딪히며 나눔의 온기를 전하는 현장 봉사에 참여합니다.</p>
+                </div>
+            </div>
+
+            <div class="process-card" data-aos="fade-up" data-aos-delay="200">
+                <div class="process-number">02</div>
+                <div>
+                    <div class="icon-box">🎓</div>
+                    <h4>지식 환원 프로젝트</h4>
+                    <p>현장에서 발견한 사회적 문제들을 리더들의 전문성(법률, 의료, 전략 등)을 통해 해결하는 고차원적 기부를 병행합니다.</p>
+                </div>
+            </div>
+
+            <div class="process-card" data-aos="fade-up" data-aos-delay="300">
+                <div class="process-number">03</div>
+                <div>
+                    <div class="icon-box">💡</div>
+                    <h4>지식 공유와 연대</h4>
+                    <p>봉사 후 이어지는 정기 모임에서 서로의 인사이트를 나누고, 더 나은 사회를 위한 협업 방안을 지적으로 교류합니다.</p>
+                </div>
+            </div>
+
+            <div class="process-card" data-aos="fade-up" data-aos-delay="400">
+                <div class="process-number">04</div>
+                <div>
+                    <div class="icon-box">🌲</div>
+                    <h4>지속 가능한 헌신</h4>
+                    <p>일회성 이벤트를 넘어 삶의 양식으로서의 봉사를 지향합니다. 리더들의 헌신이 모여 우리 사회의 든든한 뿌리가 됩니다.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="business-impact-stats" style="padding: 120px 10%; background: #1a2e18; color: white;">
+    <div style="text-align: center; margin-bottom: 80px;" data-aos="fade-up">
+        <span style="color: var(--secondary); letter-spacing: 3px; font-weight: 700;">ANNUAL IMPACT REPORT</span>
+        <h2 style="font-family: 'Noto Serif KR'; font-size: 3rem; margin-top: 20px;">파한뿌리가 만든 선순환의 가치</h2>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 40px; text-align: center;">
+        <div data-aos="fade-up" data-aos-delay="100">
+            <h3 style="font-size: 4rem; color: var(--secondary); font-family: 'Noto Serif KR'; margin-bottom: 10px;">90+</h3>
+            <p style="opacity: 0.7; font-size: 1.1rem;">Elite Members Joined</p>
+        </div>
+        <div data-aos="fade-up" data-aos-delay="200">
+            <h3 style="font-size: 4rem; color: var(--secondary); font-family: 'Noto Serif KR'; margin-bottom: 10px;">₩1.5B</h3>
+            <p style="opacity: 0.7; font-size: 1.1rem;">Social Contribution Value</p>
+        </div>
+        <div data-aos="fade-up" data-aos-delay="300">
+            <h3 style="font-size: 4rem; color: var(--secondary); font-family: 'Noto Serif KR'; margin-bottom: 10px;">120+</h3>
+            <p style="opacity: 0.7; font-size: 1.1rem;">Pro-bono Projects</p>
+        </div>
+        <div data-aos="fade-up" data-aos-delay="400">
+            <h3 style="font-size: 4rem; color: var(--secondary); font-family: 'Noto Serif KR'; margin-bottom: 10px;">92%</h3>
+            <p style="opacity: 0.7; font-size: 1.1rem;">Business Synergy Rate</p>
+        </div>
+    </div>
+</section>
+
+<section class="quarterly-meet" style="padding: 150px 10%; background: #fff;">
+    <div style="display: flex; gap: 80px; align-items: center; flex-wrap: wrap;">
+        <div style="flex: 1.2; min-width: 350px;" data-aos="fade-right">
+            <span style="color: var(--primary); font-weight: 800; border-left: 4px solid var(--secondary); padding-left: 15px;">QUARTERLY SESSION</span>
+            <h2 style="font-family: 'Noto Serif KR'; font-size: 2.8rem; margin: 25px 0;">분기별 리더스 포럼 및<br>투명한 공동체 운영</h2>
+            <p style="font-size: 1.15rem; color: #555; line-height: 1.8; margin-bottom: 35px;">
+                매 분기, 각 분야의 리더들이 모여 비즈니스 인사이트를 공유하고 다음 분기 봉사 프로젝트를 기획합니다. 
+                파한뿌리는 리더들의 자발적인 참여와 투명한 회비 운영으로 지속가능성을 확보합니다.
+            </p>
+            <div style="background: #f9fbf9; padding: 30px; border-radius: 25px; border: 1px dashed var(--secondary);">
+                <p style="margin: 0; color: #333; font-weight: 600;">
+                    💳 정기 운영 회비: <span style="color: var(--primary); font-size: 1.2rem;">월 10,000원</span>
+                </p>
+                <p style="margin: 10px 0 0 0; font-size: 0.95rem; color: #777;">
+                    재무 책임자: <strong>소혜림 변호사님</strong> <small>(카카오뱅크 33333 1756 8825)</small>
+                    <br>(모든 회비는 봉사 활동비 및 운영비로 전액 투명하게 사용됩니다.)
+                </p>
+            </div>
+        </div>
+        <div style="flex: 0.8; background: var(--bg-light); padding: 50px; border-radius: 40px; text-align: center;" data-aos="fade-left">
+            <h4 style="font-family: 'Noto Serif KR'; font-size: 1.5rem; margin-bottom: 20px;">다음 정기 모임 일정</h4>
+            <div style="font-size: 3rem; font-weight: 800; color: var(--primary);">03. 19</div>
+            <p style="letter-spacing: 2px; color: #888;">Thursday PM 06:00</p>
+            <hr style="margin: 30px 0; border: 0; border-top: 1px solid #ddd;">
+            <p style="color: #444; font-weight: 500;">안건: 상반기 연탄 기부 결과 보고 및<br>청년 리더 멘토링 프로그램 발족</p>
+        </div>
+    </div>
+</section>
+
+<section class="media-archive" style="padding: 120px 10%; background: #f4f6f4;">
+    <div style="text-align: center; margin-bottom: 60px;" data-aos="fade-up">
+        <h2 style="font-family: 'Noto Serif KR'; font-size: 2.5rem;">파한뿌리 미디어 브리핑</h2>
+        <p style="color: #666; margin-top: 10px;">리더들의 활동과 사회적 영향력을 영상으로 만나보세요.</p>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px;">
+        <div data-aos="zoom-in">
+            <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 30px; box-shadow: 0 20px 40px rgba(0,0,0,0.1);">
+                <iframe style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none;" 
+                    src="https://www.youtube.com/embed/ZmfNbAUyCQw" 
+                    title="곽상빈 변호사 대표영상" allowfullscreen></iframe>
+            </div>
+            <h4 style="margin-top: 25px; font-family: 'Noto Serif KR'; font-size: 1.3rem;">[리더 인터뷰] 곽상빈 변호사가 말하는 파한뿌리의 지향점</h4>
+            <p style="color: #777; font-size: 0.95rem;">전문 지식의 공유가 어떻게 사회적 자본으로 전환되는가</p>
+        </div>
+        <div data-aos="zoom-in" data-aos-delay="200">
+            <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 30px; box-shadow: 0 20px 40px rgba(0,0,0,0.1); background: #000;">
+                <video controls style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover;">
+                    <source src="example.mp4" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+            </div>
+            <h4 style="margin-top: 25px; font-family: 'Noto Serif KR'; font-size: 1.3rem;">[활동 스케치] 2026 동계 리더스 연탄 나눔 현장</h4>
+            <p style="color: #777; font-size: 0.95rem;">낮은 곳에서 실천하는 노블레스 오블리주의 기록</p>
+        </div>
+    </div>
+</section>
+
+    <div id="modal-overlay" onclick="closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button type="button" class="close-modal-btn" onclick="closeModalDirect()">×</button>
+            <h2 style="text-align:center; color:var(--primary); font-family:'Noto Serif KR';">기초 참여 설문</h2>
+            <form id="survey-form" onsubmit="handleSurvey(event)">
+                <div class="form-group">
+                    <label>성명 (Name)</label>
+                    <input type="text" name="name" required placeholder="성함 입력">
+                </div>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px;">
+                    <div class="form-group">
+                        <label>연락처</label>
+                        <input type="tel" name="contact" required placeholder="010-0000-0000">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>보유 기술/전문성</label>
+                    <select name="skill" required class="custom-select">
+                        <option value="" disabled selected>전문 분야를 선택해주세요</option>
+                        <option value="법률">법률/공익</option>
+                        <option value="경영">경영/마케팅</option>
+                        <option value="의료">의료/보건</option>
+                        <option value="교육">교육/컨설팅</option>
+                        <option value="IT">IT/기술</option>
+                        <option value="언론">언론/작가</option>
+                        <option value="엔터">엔터/공연/예술</option>
+                        <option value="광고">광고/디자인</option>
+                        <option value="미용">미용/패션</option>
+                        <option value="체육">체육/건강</option>
+                        <option value="건설">건설/부동산</option>
+                        <option value="군인">군인/경찰</option>
+                        <option value="기타">기타</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>
+                        본업 및 역할
+                        <small>본인의 직무나 직함을 자유롭게 적어주세요.\<br>
+                             📍예: 서비스 기획자, 의사 등  |   OO 분야에서 3년 근무 등</small> 
+                    </label>
+                    <textarea name="career" rows="3" required placeholder="이력을 입력해주세요."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>프로필 이모지</label>
+                    <div class="emoji-trigger" onclick="openEmojiPopup()">
+                        <span id="selected-display">나를 표현하는 이모지 선택</span>
+                        <span class="arrow-icon">▼</span>
+                    </div>
+                    <input type="hidden" name="emoji" id="selectedEmoji" required>
+                </div>
+
+                <button type="submit" class="mic-btn">설문 제출하기 🌱</button>
+            </form>
+
+                <div id="emoji-popup-overlay" class="emoji-overlay" onclick="closeEmojiPopup()">
+                    <div class="emoji-popup-content" onclick="event.stopPropagation()">
+                        <h3>프로필 이모지 선택</h3>
+                        <div class="emoji-selector">
+                            <div class="emoji-option" onclick="selectEmoji(this, '👩‍💼')">👩‍💼</div>
+                            <div class="emoji-option" onclick="selectEmoji(this, '👨‍💻')">👨‍💻</div>
+                            <div class="emoji-option" onclick="selectEmoji(this, '👩‍🏫')">👩‍🏫</div>
+                            <div class="emoji-option" onclick="selectEmoji(this, '👨‍🔬')">👨‍🔬</div>
+                            <div class="emoji-option" onclick="selectEmoji(this, '👩‍🎨')">👩‍🎨</div>
+
+                            <div class="emoji-option" onclick="selectEmoji(this, '🚀')">🚀</div>
+                            <div class="emoji-option" onclick="selectEmoji(this, '💡')">💡</div>
+                            <div class="emoji-option" onclick="selectEmoji(this, '🔥')">🔥</div>
+                            <div class="emoji-option" onclick="selectEmoji(this, '🏔️')">🏔️</div>
+                            <div class="emoji-option" onclick="selectEmoji(this, '🔭')">🔭</div>
+
+                            <div class="emoji-option" onclick="selectEmoji(this, '🌱')">🌱</div>
+                            <div class="emoji-option" onclick="selectEmoji(this, '🤝')">🤝</div>
+                            <div class="emoji-option" onclick="selectEmoji(this, '🦉')">🦉</div>
+                            <div class="emoji-option" onclick="selectEmoji(this, '💎')">💎</div>
+                            <div class="emoji-option" onclick="selectEmoji(this, '🌳')">🌳</div>
+                        </div>
+                        <button class="close-popup-btn" onclick="closeEmojiPopup()">닫기</button>
+                    </div>
+                </div>
+        </div>
+    </div>'''
+
+    <div id="chatbot-wrapper">
+        <div id="chatbot-window">
+            <div class="chat-header">  
+                <span>프로젝트 코칭 "뿌리" 🌱</span>
+                <span onclick="toggleChat()" style="cursor:pointer">&times;</span>
+            </div>
+            <div class="chat-messages" id="chat-box">
+                <div class="bot-msg">반갑습니다! 리더님들을 연결하는 "뿌리"입니다. 😊</div>
+            </div>
+            <div class="chat-input-area" style="display:flex; padding:15px; gap:8px; border-top:1px solid #eee;">
+                <input type="text" id="user-input" placeholder="메시지를 입력하세요..." style="flex:1; border:none; background:#f0f0f0; padding:10px; border-radius:20px; outline:none;" onkeypress="if(event.keyCode==13) talk()">
+                <button onclick="talk()" style="background:var(--primary); color:white; border:none; padding:8px 15px; border-radius:15px; cursor:pointer;">전송</button>
+            </div>
+        </div>
+        <button id="chatbot-launcher" onclick="toggleChat()">
+            <div class="baby-pa">
+                <div class="pa-leaf"></div>
+                <div class="pa-body">
+                    <div class="pa-eyes"></div>
+                    <div class="pa-blusher"></div>
+                    <div class="pa-smile"></div>
+                </div>
+            </div>
+        </button>
+    </div>
+
+<footer>
+        <div class="footer-container">
+            <div class="footer-brand" data-aos="fade-up">
+                <span class="logo-text">PAHANPURI</span>
+                <p>전문직 리더들의 지적 연대와 나눔을 통해<br>사회에 선한 영향력을 전파하는 프리미엄 커뮤니티입니다.</p>
+                <div class="footer-sns" style="margin-top: 25px;">
+                    <a href="#">B</a> <a href="#">I</a> <a href="#">Y</a> </div>
+            </div>
+
+            <div class="footer-link-group" data-aos="fade-up" data-aos-delay="100">
+                <h4>QUICK LINKS</h4>
+                <ul>
+                    <li><a href="about.html">소개 (About)</a></li>
+                    <li><a href="members.html">회원 네트워크</a></li>
+                    <li><a href="activities.html">활동 기록</a></li>
+                    <li><a href="board.html">게시판</a></li>
+                    <li><a href="contact.html">문의하기</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-link-group" data-aos="fade-up" data-aos-delay="200">
+                <h4>CONTACT US</h4>
+                <ul style="color: rgba(255,255,255,0.5); font-size: 0.9rem;">
+                    <li style="margin-bottom: 15px;">서울특별시 강남구 테헤란로 126<br>GT대공빌딩 4층</li>
+                    <li>T. 010-6860-9680</li>
+                    <li>E. dhlaw0816@gmail.com</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>© 2026 PAHANPURI FOUNDATION. ALL RIGHTS RESERVED.</p>
+            <div style="display: flex; gap: 20px;">
+                <a href="#" style="color: inherit;">이용약관</a>
+                <a href="#" style="color: inherit; font-weight: 700;">개인정보처리방침</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script src="script.js"></script>
+
+<script>
+// 1. Firebase 초기 설정 (이미 작성하신 부분 유지)
+const firebaseConfig = {
+    apiKey: "AIzaSyDDLZoC-p5m3IhoBNpwOARsL11omDYihLI",
+    authDomain: "pahanpuri-4f4e8.firebaseapp.com",
+    projectId: "pahanpuri-4f4e8",
+    storageBucket: "pahanpuri-4f4e8.firebasestorage.app",
+    messagingSenderId: "354388964063",
+    appId: "1:354388964063:web:336a267be4a343aae0ef6a"
+};
+
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
+const db = firebase.firestore();
+
+function openSurvey() {
+    const overlay = document.getElementById('modal-overlay');
+    overlay.style.display = 'flex'; // block 대신 flex 사용!
+    document.body.style.overflow = 'hidden'; // 배경 스크롤 방지
+}
+
+// 1. 이모지 팝업 열기 (강제 display 부여)
+function openEmojiPopup() {
+    const popup = document.getElementById('emoji-popup-overlay');
+    if (popup) {
+        popup.style.setProperty('display', 'flex', 'important');
+    }
+}
+
+// 2. 이모지 팝업 닫기
+function closeEmojiPopup() {
+    const popup = document.getElementById('emoji-popup-overlay');
+    if (popup) {
+        popup.style.setProperty('display', 'none', 'important');
+    }
+}
+
+// 3. 이모지 선택 함수 (가장 중요!)
+// 전역 범위(window)에 직접 할당하여 HTML 어디서든 찾을 수 있게 합니다.
+window.selectEmoji = function(element, emojiValue) {
+    // 이벤트 전파 방지 (클릭 시 창이 바로 닫히는 현상 막기)
+    if (window.event) window.event.stopPropagation();
+
+    console.log("이모지 선택됨:", emojiValue); // 작동 확인용
+
+    // A. 숨겨진 input에 값 저장
+    const hiddenInput = document.getElementById('selectedEmoji');
+    if (hiddenInput) {
+        hiddenInput.value = emojiValue;
+    }
+
+    // B. 화면에 선택된 이모지 표시
+    const displaySpan = document.getElementById('selected-display');
+    if (displaySpan) {
+        displaySpan.innerHTML = `선택됨: <span style="font-size:1.2rem; margin-left:5px;">${emojiValue}</span>`;
+    }
+
+    // C. 선택된 효과 부여
+    document.querySelectorAll('.emoji-option').forEach(opt => {
+        opt.style.border = 'none';
+        opt.style.background = '#f8f9fa';
+    });
+    
+    if (element) {
+        element.style.border = '2px solid #2d5a27';
+        element.style.background = '#f0f7f0';
+    }
+
+    // D. 즉시 팝업 닫기 (딜레이 없이 먼저 닫아서 반응성 확보)
+    closeEmojiPopup();
+};
+
+// AI 인터뷰가 성공적으로 마무리되었을 때 실행할 예시 코드
+async function completeInterview(memberId, interviewResult) {
+    try {
+        const memberRef = db.collection("members").doc(memberId);
+        
+        // 기존 회원 카드에 인터뷰 횟수를 +1 하고 대화 요약 추가
+        await memberRef.update({
+            interviewCount: firebase.firestore.FieldValue.increment(1),
+            lastInterview: interviewResult,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        
+        console.log("✅ 인터뷰 결과가 반영되었습니다.");
+    } catch (error) {
+        console.error("❌ 인터뷰 저장 실패:", error);
+    }
+}
+
+// 설문 데이터 또는 인터뷰 결과를 Firebase에 저장하는 함수
+async function saveLeaderFromSurvey(surveyData) {
+    try {
+        // members 컬렉션에 새 문서 추가
+        await db.collection("members").add({
+            name: surveyData.name,
+            emoji: surveyData.emoji || '👤',
+            skill: surveyData.skill || '신규 리더',
+            career: surveyData.career || '파한뿌리 인터뷰 참여자',
+            contact: surveyData.contact || '연락처 미기재',
+            interviewCount: 1, // 인터뷰 완료 후 등록이므로 1회로 시작
+            createdAt: firebase.firestore.FieldValue.serverTimestamp() // 서버 시간 기준 저장
+        });
+        
+        alert("성공적으로 등록되었습니다! 회원 네트워크에서 바로 확인하실 수 있습니다.");
+        // 필요하다면 회원 네트워크 페이지로 이동
+        // window.location.href = 'members.html'; 
+    } catch (error) {
+        console.error("데이터 저장 중 오류:", error);
+        alert("저장에 실패했습니다. 다시 시도해 주세요.");
+    }
+}
+    // 예시: 기존의 설문 완료 로직에서 호출
+    // const newMember = { name: "홍길동", job: "CEO", ... };
+    // saveMemberToFirebase(newMember);
+
+    // 1. Swiper & AOS 초기화
+    const swiper = new Swiper('.heroSwiper', {
+        loop: true,
+        speed: 1500,
+        effect: 'fade',
+        autoplay: { delay: 5000, disableOnInteraction: false },
+        pagination: { el: '.swiper-pagination', clickable: true },
+        on: { slideChangeTransitionStart: () => { if(window.AOS) AOS.refresh(); } }
+    });
+
+    AOS.init({ duration: 1000, easing: 'ease-in-out', once: false });
+
+    // 1. 전역 변수 설정
+    let recognition;
+    let currentStep = "ASK_NAME";
+    let isRecording = false;
+    let isExistingMember = false; // 신규/기존 회원 구분 플래그
+    let userData = { 
+        name: "", 
+        career: "", // job 대신 career로 변경
+        skill: "",  // field 대신 skill로 변경 (DB 필드명 일치)
+        contact: "", // 연락처 필드 추가
+        emoji: "👤", 
+        interviewCount: 1 
+    };
+    
+    // DOM 요소 참조 변수 선언
+    let aiRes, chatInp, chatStatus, micBtn, micText, nextBtn, chatContainer;
+
+// [수정후] 대본 설정 (리더님의 요청 순서대로)
+const interviewScripts = {
+    ASK_NAME: "안녕하세요! 먼저 성함이 어떻게 되시나요?",
+
+    //신규 회원 대상 질문
+    NEW: {
+    ASK_CAREER: (name) => `반갑습니다 ${name} 리더님! 현재 어떤 일을 하고 계신가요?\n- 
+    (예: 5년차 서비스 기획자 / 변호사 / 운동선수 등)`,
+    ASK_SKILL: "보유하신 기술이나 전문 분야는 무엇인가요?\n-  (예: 법률, IT, 의료, 미용 등)",
+    ASK_CONTACT: "마지막으로, 소통 가능한 연락처 또는 이메일을 남겨주시면 네트워크 등록을 도와드릴게요.",
+    FINISH: "감사합니다! 리더님의 정보가 네트워크에 등록되었습니다. 🌱 곧 이동합니다."
+},
+
+// 기존 회원용 대본 (추가 사항 질문)
+    MEMBER: {
+        ASK_CAREER: (name) => `${name} 리더님, 다시 뵙게 되어 기뻐요!\n 기존에 등록된 본업이나 역할에서 수정/추가하실 내용이 있을까요?`,
+        ASK_SKILL: "보유 기술이나 전문 분야에서도 새롭게 업데이트된 내용이 있다면 알려주세요.",
+        ASK_CONTACT: " 변경할 연락처/이메일이 있다면 입력해 주세요.",
+    },
+    
+    FINISH: "감사합니다! 리더님의 정보가 네트워크에 업데이트되었습니다. 🌱 곧 이동합니다."
+};
+
+
+// ==================== Web Speech API - 개선된 음성 인식 ====================
+function initSpeechRecognition() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+        console.error("이 브라우저는 음성 인식을 지원하지 않습니다.");
+        return null;
+    }
+    
+    const rec = new SpeechRecognition();
+    rec.lang = 'ko-KR';
+    rec.continuous = true; // 연속 인식 활성화
+    rec.interimResults = true; // 중간 결과도 표시
+    rec.maxAlternatives = 1;
+    
+    rec.onstart = () => {
+        console.log("🎤 음성 인식 시작됨");
+        isRecording = true;
+        if (chatStatus) chatStatus.innerText = "듣고 있습니다... 🎤 (말씀하세요)";
+        if (micBtn) {
+            micBtn.classList.add('recording', 'mic-pulse');
+            micBtn.style.background = '#e74c3c';
+        }
+        if (micText) micText.innerText = "중지";
+    };
+    
+    rec.onresult = (event) => {
+        let interimTranscript = '';
+        let finalTranscript = '';
+        
+        // 모든 결과를 순회하며 최종 결과와 중간 결과 구분
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+            const transcript = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+                finalTranscript += transcript + ' ';
+            } else {
+                interimTranscript += transcript;
+            }
+        }
+        
+        // 입력창에 결과 표시 (최종 결과 우선, 없으면 중간 결과)
+        if (chatInp) {
+            if (finalTranscript) {
+                chatInp.value = finalTranscript.trim();
+                console.log("✅ 최종 인식:", finalTranscript);
+                if (chatStatus) chatStatus.innerText = "인식 완료! ✅";
+            } else {
+                chatInp.value = interimTranscript;
+                console.log("⏳ 중간 인식:", interimTranscript);
+            }
+        }
+    };
+    
+    rec.onerror = (event) => {
+        console.error("❌ 음성 인식 오류:", event.error);
+        
+        // 오류 메시지 사용자에게 표시
+        let errorMsg = "";
+        switch(event.error) {
+            case 'no-speech':
+                errorMsg = "음성이 감지되지 않았습니다. 다시 시도해주세요.";
+                break;
+            case 'audio-capture':
+                errorMsg = "마이크를 찾을 수 없습니다. 마이크 연결을 확인해주세요.";
+                break;
+            case 'not-allowed':
+                errorMsg = "마이크 권한이 거부되었습니다. 브라우저 설정에서 마이크 권한을 허용해주세요.";
+                break;
+            case 'network':
+                errorMsg = "네트워크 오류가 발생했습니다.";
+                break;
+            default:
+                errorMsg = "음성 인식 중 오류가 발생했습니다.";
+        }
+        
+        if (chatStatus) chatStatus.innerText = errorMsg;
+        stopRecording();
+    };
+    
+    rec.onend = () => {
+        console.log("🛑 음성 인식 종료됨");
+        
+        // 사용자가 수동으로 중지하지 않았고, 녹음 중이었다면 자동 재시작
+        if (isRecording && chatInp && chatInp.value.trim() === "") {
+            console.log("🔄 자동 재시작 시도...");
+            setTimeout(() => {
+                try {
+                    rec.start();
+                } catch(e) {
+                    console.log("재시작 실패, 정상 종료");
+                    stopRecording();
+                }
+            }, 100);
+        } else {
+            stopRecording();
+        }
+    };
+    
+    return rec;
+}
+
+    function startListening() {
+        console.log("🔘 음성 버튼 클릭됨");
+        
+        // 음성 인식 객체가 없으면 생성
+        if (!recognition) {
+            recognition = initSpeechRecognition();
+        }
+        
+        if (!recognition) {
+            alert("이 브라우저는 음성 인식을 지원하지 않습니다.\n\nChrome, Edge, Safari 브라우저를 사용해주세요.");
+            return;
+        }
+        
+        // 이미 녹음 중이면 중지
+        if (isRecording) {
+            console.log("⏸️ 녹음 중지 요청");
+            recognition.stop();
+            isRecording = false; // 자동 재시작 방지
+            stopRecording();
+        } else {
+            // 새로 시작
+            console.log("▶️ 녹음 시작 요청");
+            try {
+                recognition.start();
+            } catch (e) {
+                console.error("시작 실패:", e);
+                // 이미 실행 중인 경우 먼저 중지 후 재시작
+                recognition.stop();
+                setTimeout(() => {
+                    try {
+                        recognition.start();
+                    } catch(err) {
+                        console.error("재시작도 실패:", err);
+                        alert("음성 인식을 시작할 수 없습니다. 페이지를 새로고침 후 다시 시도해주세요.");
+                    }
+                }, 300);
+            }
+        }
+    }
+
+    function stopRecording() {
+        isRecording = false;
+        if (micBtn) {
+            micBtn.classList.remove('recording', 'mic-pulse');
+            micBtn.style.background = 'var(--primary)';
+        }
+        if (micText) micText.innerText = "음성";
+        if (chatStatus) {
+            setTimeout(() => {
+                if (chatStatus.innerText.includes("듣고 있습니다") || chatStatus.innerText.includes("인식 완료")) {
+                    chatStatus.innerText = "";
+                }
+            }, 2000);
+        }
+    }
+
+
+    function aiSpeak(text) {
+        if (!aiRes) return;
+        aiRes.style.opacity = '0';
+        setTimeout(() => {
+            aiRes.innerText = text;
+            aiRes.style.opacity = '1';
+        }, 300);
+    }
+
+
+    // 3. 페이지 로드 시 단 한 번의 초기화
+    window.addEventListener('DOMContentLoaded', () => {
+        // [필수] 요소 할당
+        aiRes = document.getElementById('ai-response');
+        chatInp = document.getElementById('chat-input');
+        chatStatus = document.getElementById('chat-status');
+        micBtn = document.getElementById('chat-mic-btn');
+        micText = document.getElementById('mic-text');
+        nextBtn = document.getElementById('chat-next-btn');
+        chatContainer = document.getElementById('hero-ai-chat'); // ⭐ 이 줄 수정
+
+        // 모바일 메뉴 제어
+        const menuToggle = document.getElementById('mobile-menu-btn');
+        const navMenu = document.querySelector('.nav-menu');
+        if (menuToggle && navMenu) {
+            menuToggle.addEventListener('click', (e) => {
+                e.stopPropagation();
+                navMenu.classList.toggle('active');
+                menuToggle.classList.toggle('is-active');
+            });
+        }
+
+        // Swiper & AOS 초기화
+        if (typeof Swiper !== 'undefined') {
+            new Swiper('.heroSwiper', {
+                loop: true,
+                speed: 1500,
+                effect: 'fade',
+                autoplay: { delay: 5000, disableOnInteraction: false },
+                pagination: { el: '.swiper-pagination', clickable: true },
+                on: { slideChangeTransitionStart: () => { if(window.AOS) AOS.refresh(); } }
+            });
+        }
+        if (typeof AOS !== 'undefined') {
+            AOS.init({ duration: 1000, easing: 'ease-in-out', once: false });
+        }
+
+        // 음성 인식 초기화
+        recognition = initSpeechRecognition();
+
+        // AI 인터뷰어 클릭 시 활성화 로직
+// AI 인터뷰어 클릭 시 활성화 및 닫힘 방지
+        if (chatContainer) {
+            chatContainer.addEventListener('click', (e) => {
+                e.stopPropagation(); // 중요: 부모(body)로 클릭 이벤트가 퍼지는 걸 막음
+                chatContainer.classList.add('active');
+            });
+            document.addEventListener('click', (e) => {
+                if (!chatContainer.contains(e.target)) {
+                    chatContainer.classList.remove('active');
+                }
+            });
+        
+        }   
+
+    // --- 리더님이 작성하신 버튼 이벤트 바인딩 ---
+        if (micBtn) {
+            micBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                startListening();
+            });
+        }
+        
+        if (nextBtn) {
+            nextBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                console.log("확인 버튼 클릭됨!");
+                processConversation();
+            });
+        }
+
+        if (chatInp) {
+            // 1. 입력창 클릭(포커스) 시 창을 'active' 상태로 고정
+            chatInp.addEventListener('focus', () => {
+                chatContainer.classList.add('active');
+                
+                // 모바일에서 키보드가 올라올 때 위치가 깨지지 않도록 한 번 더 잡아줌
+                window.scrollTo(0, 0); 
+            });
+
+            chatInp.addEventListener('click', (e) => e.stopPropagation());
+            chatInp.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    processConversation();
+                }
+            });
+        }
+    });
+
+    // 4. 기타 유틸리티 함수 (모달, 챗봇 등)
+    function openModal() { document.getElementById('modal-overlay').style.display = 'flex'; }
+    // 모달창 바깥 클릭 시 닫기 함수
+    function closeModal(event) {
+        // 클릭한 대상이 모달 컨텐츠가 아닌 배경(overlay)일 때만 닫기
+        if (event.target === document.getElementById('modal-overlay')) {
+            closeModalDirect();
+        }
+    }
+
+    // 모달을 직접 닫는 함수 (이미 있을 수도 있습니다)
+    function closeModalDirect() {
+        const modal = document.getElementById('modal-overlay');
+        if (modal) {
+            modal.style.display = 'none'; // 또는 modal.classList.remove('active');
+        }
+    }
+
+    // 4. 설문 제출 및 Firebase 저장 함수
+async function handleSurvey(event) {
+    event.preventDefault();
+    const form = event.target;
+    const selectedEmoji = document.getElementById('selectedEmoji').value;
+
+    if (!selectedEmoji) {
+        alert("이모지를 선택해주세요! 🌱");
+        return;
+    }
+
+    const memberData = {
+        name: form.name.value,
+        career: form.career.value,
+        skill: form.skill.value,
+        contact: form.contact.value,
+        emoji: selectedEmoji,
+        interviewCount: 0,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+
+    try {
+        await db.collection("members").add(memberData);
+        alert("리더 네트워크에 등록되었습니다!");
+        closeModalDirect();
+        form.reset();
+    } catch (e) {
+        alert("저장 실패: " + e.message);
+    }
+}
+    function toggleChat() {
+        const chatWin = document.getElementById('chatbot-window');
+        chatWin.style.display = chatWin.style.display === 'flex' ? 'none' : 'flex';
+    }
+
+    
+    function toggleMobileMenu() {
+        const menuBtn = document.getElementById('nav-menu-btn');
+        const navMenu = document.getElementById('nav-menu');
+        const toggle = document.querySelector('.menu-toggle');
+        
+        // 버튼 애니메이션 (햄버거 -> X)
+            menuBtn.classList.toggle('active');
+            // 메뉴 슬라이드 (열기 -> 닫기)
+            navMenu.classList.toggle('active');
+
+            // 메뉴가 열려있을 때 뒷배경 스크롤 방지
+            if (navMenu.classList.contains('active')) {
+                document.body.style.overflow = 'hidden';
+            } else {
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        // 메뉴 링크 클릭 시 자동으로 메뉴 닫기 (페이지 이동 전 효과)
+        document.querySelectorAll('.nav-menu a').forEach(link => {
+            link.addEventListener('click', () => {
+                document.getElementById('mobile-menu-btn').classList.remove('active');
+                document.getElementById('nav-menu').classList.remove('active');
+                document.body.style.overflow = 'auto';
+            });
+        });
+
+
+        // ==================== 이모지 선택 ====================
+        function selectEmoji(element, emoji) {
+            document.querySelectorAll('.emoji-option').forEach(el => {
+                el.classList.remove('selected');
+            });
+            element.classList.add('selected');
+            document.getElementById('selectedEmoji').value = emoji;
+        }
+
+        // ==================== 설문 제출 처리 ====================
+async function handleSurvey(event) {
+    event.preventDefault();
+
+    const form = event.target;
+    const formData = new FormData(form);
+    const selectedEmoji = document.getElementById('selectedEmoji').value;
+
+    if (!selectedEmoji) {
+        alert("프로필 이모지를 선택해주세요! 🌱");
+        return;
+    }
+
+    // [핵심] Firebase로 보낼 데이터 꾸러미
+    const memberData = {
+        name: formData.get('name'),
+        career: formData.get('career'),
+        skill: formData.get('skill'),
+        contact: formData.get('contact'),  // ✅ 이 줄 추가!
+        emoji: selectedEmoji,
+        interviewCount: 0,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp() // 서버 시간 기록
+    };
+
+    try {
+        // 1. Firebase 'members' 컬렉션에 데이터 추가
+        // 이 코드가 실행되는 순간 members.html이 반응합니다.
+        await db.collection("members").add(memberData);
+
+        alert("파한뿌리 리더 네트워크에 실시간 등록되었습니다! 🌱");
+        
+
+        // 3. (선택 사항) 등록 확인을 위해 바로 이동하려면 아래 주석 해제
+window.location.href = 'members.html';
+
+    } catch (error) {
+        console.error("Firebase 전송 에러:", error);
+        alert("등록에 실패했습니다. 다시 시도해 주세요.");
+    }
+}
+
+// 설문 데이터 또는 인터뷰 결과를 Firebase에 저장하는 함수
+async function saveLeaderFromSurvey(surveyData) {
+    try {
+        // members 컬렉션에 새 문서 추가
+        await db.collection("members").add({
+            name: surveyData.name,
+            emoji: surveyData.emoji || '👤',
+            skill: surveyData.skill || '신규 리더',
+            contact: surveyData.contact || '연락처 미기재',
+            career: surveyData.career || '파한뿌리 인터뷰 참여자',
+            interviewCount: 1, // 인터뷰 완료 후 등록이므로 1회로 시작
+            createdAt: firebase.firestore.FieldValue.serverTimestamp() // 서버 시간 기준 저장
+        });
+        
+        alert("성공적으로 등록되었습니다! 회원 네트워크에서 바로 확인하실 수 있습니다.");
+        // 필요하다면 회원 네트워크 페이지로 이동
+        // window.location.href = 'members.html'; 
+    } catch (error) {
+        console.error("데이터 저장 중 오류:", error);
+        alert("저장에 실패했습니다. 다시 시도해 주세요.");
+    }
+}
+        // ==================== 챗봇 토글 ====================
+        function toggleChat() {
+            const chatWin = document.getElementById('chatbot-window');
+            if (chatWin) {
+                const isVisible = chatWin.style.display === 'flex';
+                chatWin.style.display = isVisible ? 'none' : 'flex';
+            }
+        }
+
+        // ==================== 챗봇 대화 ====================
+
+function appendMsg(text, sender) {
+    const box = document.getElementById('chat-box');
+    if (!box) return;
+    const msgDiv = document.createElement('div');
+    msgDiv.className = sender === 'user' ? 'user-msg' : 'bot-msg';
+    msgDiv.innerText = text;
+    box.appendChild(msgDiv);
+    box.scrollTop = box.scrollHeight;
+}
+    // [수정후] 2. 단계별 대화 및 자동 저장 로직
+// [최종 확인 버전] processConversation 함수
+
+
+async function processConversation() {
+    console.log("현재 단계:", currentStep);
+    const input = chatInp.value.trim();
+    
+    if (!input) {
+        alert("내용을 입력해주세요!");
+        return;
+    }
+
+    // 입력값을 화면에 표시 (기존 appendMsg 함수가 있다면 사용)
+    appendMsg(input, 'user');
+    chatInp.value = ""; // 입력창 비우기
+
+    switch(currentStep) {
+        case "ASK_NAME":
+            userData.name = input;
+            
+            // [중요] 이름을 받자마자 기존 회원인지 확인
+            try {
+                const memberQuery = await db.collection("members").where("name", "==", userData.name).get();
+                
+                if (!memberQuery.empty) {
+                    isExistingMember = true;
+                    // 회원용 경력 질문
+                    aiSpeak(interviewScripts.MEMBER.ASK_CAREER(input));
+                } else {
+                    isExistingMember = false;
+                    // 신규용 경력 질문
+                    aiSpeak(interviewScripts.NEW.ASK_CAREER(input));
+                }
+                currentStep = "ASK_CAREER";
+            } catch (error) {
+                console.error("조회 에러:", error);
+                aiSpeak("잠시 오류가 발생했어요. 이름을 다시 입력해주시겠어요?");
+            }
+            break;
+
+        case "ASK_CAREER":
+            userData.career = input;
+            // 회원 여부에 따라 다음 질문 선택
+            aiSpeak(isExistingMember ? interviewScripts.MEMBER.ASK_SKILL : interviewScripts.NEW.ASK_SKILL);
+            currentStep = "ASK_SKILL";
+            break;
+
+        case "ASK_SKILL":
+            userData.skill = input;
+            // 회원 여부에 따라 다음 질문 선택
+            aiSpeak(isExistingMember ? interviewScripts.MEMBER.ASK_CONTACT : interviewScripts.NEW.ASK_CONTACT);
+            currentStep = "ASK_CONTACT";
+            break;
+
+        case "ASK_CONTACT":
+            userData.contact = input;
+            aiSpeak("정보를 안전하게 기록하고 있습니다... 🌱");
+
+            try {
+                if (isExistingMember) {
+                    const memberQuery = await db.collection("members").where("name", "==", userData.name).get();
+                    const existingDocId = memberQuery.docs[0].id;
+                    const existingData = memberQuery.docs[0].data();
+                    
+                    await db.collection("members").doc(existingDocId).update({
+                        career: existingData.career + "\n[추가]: " + userData.career,
+                        skill: userData.skill,
+                        contact: userData.contact === "기존 동일" ? existingData.contact : userData.contact,
+                        interviewCount: firebase.firestore.FieldValue.increment(1),  // ✅ 인터뷰 횟수 증가
+                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                } else {
+                    // ✅ 신규 회원 등록 시 모든 필드 포함
+                    await db.collection("members").add({
+                        name: userData.name,
+                        career: userData.career,
+                        skill: userData.skill,
+                        contact: userData.contact,
+                        emoji: userData.emoji || '👤',  // ✅ 이모지도 반영
+                        interviewCount: 1,  // ✅ 첫 인터뷰이므로 1
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                }
+                
+                aiSpeak(interviewScripts.FINISH);
+                setTimeout(() => { window.location.href = 'members.html'; }, 2000);
+            } catch (error) {
+                console.error("저장 실패:", error);
+                aiSpeak("저장 중 오류가 발생했어요. 다시 시도해주세요.");
+            }
+            currentStep = "FINISH";
+            break;
+    }
+    chatInp.value = "";
+    chatInp.focus(); //커서를 다시 입력창에 깜빡이게 함.
+}
+
+    // (기존의 Swiper, AOS 초기화 코드는 이 아래에 그대로 유지하세요)
+
+    </script>
+
+    <script src="chatbot-common.js"></script>
+</body>
+</html>

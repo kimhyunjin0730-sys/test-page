@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>리더 정보 관리 | 파한뿌리</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;600;800&family=Noto+Serif+KR:wght@300;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+    <style>
+        :root {
+            --primary: #2d5a27;
+            --secondary: #3e7a5a;
+            --bg-gray: #f8f9fa;
+            --text-main: #2d3436;
+            --text-sub: #636e72;
+            --white: #ffffff;
+            --transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        * { -webkit-tap-highlight-color: transparent; }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', sans-serif; color: var(--text-main); line-height: 1.6; background: var(--bg-gray); overflow-x: hidden; 
+            -webkit-text-size-adjust:none;}
+        a { text-decoration: none; color: inherit; }
+
+        nav { 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 0 8%; height: 90px; background: rgba(255, 255, 255, 0.98); 
+            backdrop-filter: blur(10px); position: fixed; width:100%; top: 0; z-index: 1000; 
+            border-bottom: 1px solid rgba(0,0,0,0.05); 
+        }
+        .nav-logo { display: flex; align-items: center; gap: 12px; font-family: 'Noto Serif KR', serif; font-weight: 700; font-size: 1.4rem; color: var(--primary); }
+        .nav-logo img { height: 45px; }
+        .nav-menu { display: flex; gap: 35px; list-style: none; }
+        .nav-menu a { font-weight: 600; color: var(--text-sub); transition: var(--transition); font-size: 0.95rem; }
+        .nav-menu a:hover, .nav-menu a.active { color: var(--primary); }
+
+/* 1. 상단 헤더 가림 방지 (네비게이션 높이 고려) */
+.sub-header {
+    background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+    padding: 180px 20px 80px !important; /* 상단 여백을 180px로 고정 */
+    text-align: center;
+    position: relative;
+    z-index: 1;
+}
+
+        .sub-header span { color: var(--primary); font-weight: 800; letter-spacing: 2px; font-size: 0.9rem; }
+        .sub-header h2 { font-family: 'Noto Serif KR', serif; font-size: 3rem; color: var(--primary); margin-top: 15px; }
+        
+        /* container 여백 조정 */
+        .container {
+            max-width: 1200px;
+            margin: 40px auto; /* 상하 여백 조정 */
+            padding: 0 24px;
+            min-height: auto; /* 높이 강제 제한 해제 */
+        }        
+
+        .menu-toggle { display: none; flex-direction: column; cursor: pointer; gap: 4px; }
+        .menu-toggle span { width: 22px; height: 2px; background: var(--primary); }
+
+        /* --- 히어로 섹션 --- */
+        .hero { padding: 130px 20px 60px; text-align: center; }
+        .hero h1 { font-family: 'Noto Serif KR'; color: var(--primary); font-size: 1.8rem; margin-bottom: 10px; }
+
+        /* --- 폼 컨테이너 --- */
+        .mypage-card {
+            max-width: 550px; width: 92%; margin: 0 auto 100px;
+            background: #fff; padding: 40px 30px; border-radius: 35px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.04); box-sizing: border-box;
+        }
+
+        /* --- 이모지 수정 (팝업 스타일) --- */
+        .emoji-picker-container { text-align: center; margin-bottom: 30px; }
+        .current-emoji {
+            width: 90px; height: 90px; background: #f4f7f4; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 3rem; margin: 0 auto 12px; cursor: pointer;
+            transition: 0.3s; border: 2px solid transparent;
+        }
+        .current-emoji:hover { border-color: var(--primary); transform: scale(1.05); }
+        .emoji-label { font-size: 0.8rem; color: #999; }
+
+        /* 모달 팝업 디자인 (members.html 스타일 계승) */
+        .modal-overlay { 
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.5); z-index: 2000; backdrop-filter: blur(4px);
+        }
+        .emoji-modal {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: #fff; border-radius: 30px; padding: 30px; z-index: 2001;
+            width: 300px; text-align: center; display: none;
+        }
+        .emoji-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-top: 20px; }
+        .emoji-option { font-size: 1.8rem; cursor: pointer; transition: 0.2s; }
+        .emoji-option:hover { transform: scale(1.2); }
+
+        /* --- 입력 요소 --- */
+        .form-group { margin-bottom: 25px; }
+        .form-group label { display: block; font-weight: 700; color: var(--primary); margin-bottom: 8px; font-size: 0.9rem; }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%; padding: 14px; border: 1px solid #eee; border-radius: 14px;
+            font-family: inherit; font-size: 16px; box-sizing: border-box; background: #fafafa;
+        }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--primary); background: #fff; }
+
+        .update-btn {
+            width: 100%; padding: 18px; background: var(--primary); color: white;
+            border: none; border-radius: 18px; font-weight: 700; font-size: 1.05rem;
+            cursor: pointer; transition: 0.3s; margin-top: 10px;
+        }
+        .update-btn:hover { background: #1e3d1a; box-shadow: 0 10px 20px rgba(45,90,39,0.15); }
+
+footer {
+    background: #111111;
+    color: #ffffff;
+    padding: 100px 8% 50px;
+    font-family: 'Pretendard', sans-serif;
+    clear: both;
+    position: relative;
+    z-index: 100;
+}
+
+.footer-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr; /* 가로 3단 구성 */
+    gap: 50px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 60px;
+}
+
+.footer-brand .logo-text {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: 4px;
+    color: var(--secondary);
+    margin-bottom: 20px;
+    display: block;
+}
+
+.footer-brand p {
+    font-size: 0.95rem;
+    color: rgba(255, 255, 255, 0.6);
+    line-height: 1.8;
+    max-width: 350px;
+}
+
+.footer-link-group h4 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 25px;
+    color: #fff;
+    position: relative;
+}
+
+.footer-link-group h4::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -8px;
+    width: 20px;
+    height: 2px;
+    background: var(--primary);
+}
+
+.footer-link-group ul { list-style: none; }
+.footer-link-group ul li { margin-bottom: 12px; }
+.footer-link-group ul li a {
+    color: rgba(255, 255, 255, 0.5);
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: var(--transition);
+}
+
+.footer-link-group ul li a:hover {
+    color: var(--secondary);
+    padding-left: 5px;
+}
+
+.footer-bottom {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding-top: 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.3);
+}
+
+/* SNS 버튼 */
+.footer-sns {
+    display: flex;
+    gap: 20px;
+}
+
+.footer-sns a {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.05);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+    color: #fff;
+}
+
+.footer-sns a:hover {
+    background: var(--primary);
+    transform: translateY(-3px);
+}
+
+@media (max-width: 768px) {
+    nav { padding: 0 20px; height: 60px; position: fixed; width: 100%; top: 0; }
+    
+    /* 햄버거 버튼 스타일 정교화 */
+    .menu-toggle { 
+        display: flex !important; 
+        flex-direction: column; 
+        justify-content: space-between; 
+        width: 24px; 
+        height: 18px; 
+        z-index: 1001; 
+    }
+    .menu-toggle .bar {
+        display: block;
+        width: 100%;
+        height: 2px;
+        background-color: var(--primary);
+        transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border-radius: 2px;
+    }
+
+    /* 햄버거 버튼 클릭 시 X자로 변형 */
+    .menu-toggle.active .bar:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+    .menu-toggle.active .bar:nth-child(2) { opacity: 0; }
+    .menu-toggle.active .bar:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+    .nav-menu {
+        position: fixed;
+        top: 0;
+        right: -100%; /* 초기 상태: 화면 밖 */
+        width: 70%;
+        height: 100vh;
+        background: #ffffff;
+        padding: 100px 0 30px;
+        box-shadow: -10px 0 30px rgba(0,0,0,0.1);
+        transition: 0.5s cubic-bezier(0.165, 0.84, 0.44, 1);
+        z-index: 2050; 
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .nav-menu.active {
+        right: 0; /* 활성화 시 화면 진입 */
+    }
+
+    .nav-menu li {
+        margin: 0;
+        padding: 0;
+        text-align: center;
+        list-style: none;
+    }
+
+    .nav-menu li a {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-main);
+            padding: 10px 20px;
+        }
+
+    .nav-menu li a:hover {
+        background: rgba(45, 90, 39, 0.08);
+        color: var(--primary);
+    }
+
+    .nav-menu li:first-child a {
+        padding-top: 20px;
+    }
+
+    .nav-menu li:last-child a {
+        padding-bottom: 20px;
+    }
+    /* 배경 어둡게 처리 (모바일 전용) */
+    .nav-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        backdrop-filter: blur(4px);
+        z-index: 999;
+    }
+    .nav-overlay.active { display: block; }
+
+    .mypage-card { padding: 30px 20px; margin-top: 20px; }
+    .hero h1 { font-size: 1.5rem; }
+    .footer-brand, .footer-link-group {
+        display: flex;
+        flex-direction: column;
+        align-items: center; /* 내부 요소들 중앙 정렬 */
+    }
+
+    .footer-brand p {
+        margin: 15px auto !important;
+    }
+
+    .footer-link-group h4::after {
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+    }
+
+    .footer-bottom {
+        flex-direction: column !important;
+        gap: 15px !important;
+        text-align: center;
+        padding-top: 30px;}
+
+    .footer-sns {
+        justify-content: center;
+    }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="index.html" class="nav-logo">
+        <img src="logo_1.png" alt="Logo">
+        <span>PAHANPURI</span>
+    </a>
+    <div class="menu-toggle" id="mobile-menu">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+    </div>
+    <ul class="nav-menu" id="nav-menu">
+        <li><a href="index.html">홈</a></li>
+        <li><a href="about.html">소개</a></li>
+        <li><a href="members.html" class="active">회원네트워크</a></li>
+        <li><a href="activities.html">활동기록</a></li>
+        <li><a href="board.html">게시판</a></li>
+        <li><a href="contact.html">문의하기</a></li>
+            <li>
+        <a href="mypage.html" style="background: #e8f5e9; color: #2d5a27; padding: 8px 18px; border-radius: 50px; font-weight: 700; text-decoration: none; border: 1px solid #c8e6c9;">
+            👤 정보관리
+        </a>
+    </li>
+    </ul>
+</nav>
+
+    <div class="hero">
+        <h1>리더 프로필 관리</h1>
+        <p>함께 성장하는 파한뿌리 리더님의 최신 소식</p>
+    </div>
+
+    <div class="mypage-card">
+        <div id="loading-box" style="text-align:center;">리더님의 정보를 연결하는 중...</div>
+
+        <form id="profile-form" style="display:none;">
+            <div class="emoji-picker-container">
+                <div class="current-emoji" id="display-emoji" onclick="openEmojiModal()">👤</div>
+                <div class="emoji-label">아이콘을 터치하여 캐릭터를 변경하세요</div>
+                <input type="hidden" id="user-emoji">
+            </div>
+
+            <div class="form-group">
+                <label>성함 (수정 불가)</label>
+                <input type="text" id="user-name" readonly style="background:#f0f0f0; color:#999;">
+            </div>
+
+            <div class="form-group">
+                <label>현재 활동 및 경력 🌱</label>
+                <textarea id="user-career" rows="4" placeholder="리더님의 근황을 들려주세요."></textarea>
+            </div>
+
+<div class="form-group">
+                <label>전문 분야 선택 ✨</label>
+                <select id="user-skill">
+                    <option value="법률">⚖️ 법률/공익</option>
+                    <option value="경영">📈 경영/마케팅</option>
+                    <option value="의료">🩺 의료/보건</option>
+                    <option value="교육">🎓 교육/컨설팅</option>
+                    <option value="IT">💻 IT/기술</option>
+                    <option value="언론">✍️ 언론/작가</option>
+                    <option value="엔터">🎭 엔터/공연/예술</option>
+                    <option value="광고">🎨 광고/디자인</option>
+                    <option value="미용">💄 미용/패션</option>
+                    <option value="체육">🏃 체육/건강</option>
+                    <option value="건설">🏗️ 건설/부동산</option>
+                    <option value="군인">🛡️ 군인/경찰</option>
+                    <option value="서비스 기획">💡 서비스 기획</option>
+                    <option value="마케팅 / 브랜드">🚀 마케팅 / 브랜드</option>
+                    <option value="개발 / 데이터">⌨️ 개발 / 데이터</option>
+                    <option value="디자인 / UXUI">✨ 디자인 / UXUI</option>
+                    <option value="경영컨설팅 / ESG">🌿 경영컨설팅 / ESG</option>
+                    <option value="교육 / 강연">🎤 교육 / 강연</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>연락처 또는 이메일 (동기화) 📩</label>
+                <input type="text" id="user-contact" placeholder="이메일 또는 소셜 링크">
+            </div>
+
+            <button type="button" class="update-btn" onclick="saveProfile()">동기화 완료 🌱</button>
+        </form>
+    </div>
+
+    <div class="modal-overlay" id="overlay" onclick="closeEmojiModal()"></div>
+    <div class="emoji-modal" id="emoji-modal">
+        <h3 style="margin:0 0 15px; font-size:1rem; text-align:center; color:var(--primary);">리더 캐릭터 선택</h3>
+        <div class="emoji-grid">
+            <span class="emoji-item" onclick="selectEmoji('👨‍💼')">👨‍💼</span>
+            <span class="emoji-item" onclick="selectEmoji('👩‍💼')">👩‍💼</span>
+            <span class="emoji-item" onclick="selectEmoji('👨‍💻')">👨‍💻</span>
+            <span class="emoji-item" onclick="selectEmoji('👩‍💻')">👩‍💻</span>
+            <span class="emoji-item" onclick="selectEmoji('👨‍⚕️')">👨‍⚕️</span>
+            <span class="emoji-item" onclick="selectEmoji('👩‍⚕️')">👩‍⚕️</span>
+            <span class="emoji-item" onclick="selectEmoji('👨‍🏫')">👨‍🏫</span>
+            <span class="emoji-item" onclick="selectEmoji('👩‍🏫')">👩‍🏫</span>
+            <span class="emoji-item" onclick="selectEmoji('👨‍🎨')">👨‍🎨</span>
+            <span class="emoji-item" onclick="selectEmoji('👩‍🎨')">👩‍🎨</span>
+            <span class="emoji-item" onclick="selectEmoji('👨‍⚖️')">👨‍⚖️</span>
+            <span class="emoji-item" onclick="selectEmoji('👩‍⚖️')">👩‍⚖️</span>
+            <span class="emoji-item" onclick="selectEmoji('🤵')">🤵</span>
+            <span class="emoji-item" onclick="selectEmoji('👰')">👰</span>
+            <span class="emoji-item" onclick="selectEmoji('👮')">👮</span>
+            <span class="emoji-item" onclick="selectEmoji('🕵️')">🕵️</span>
+            <span class="emoji-item" onclick="selectEmoji('🚀')">🚀</span>
+            <span class="emoji-item" onclick="selectEmoji('⚖️')">⚖️</span>
+            <span class="emoji-item" onclick="selectEmoji('📈')">📈</span>
+            <span class="emoji-item" onclick="selectEmoji('🩺')">🩺</span>
+            <span class="emoji-item" onclick="selectEmoji('🎓')">🎓</span>
+            <span class="emoji-item" onclick="selectEmoji('💻')">💻</span>
+            <span class="emoji-item" onclick="selectEmoji('✍️')">✍️</span>
+            <span class="emoji-item" onclick="selectEmoji('🎭')">🎭</span>
+            <span class="emoji-item" onclick="selectEmoji('🎨')">🎨</span>
+            <span class="emoji-item" onclick="selectEmoji('💄')">💄</span>
+            <span class="emoji-item" onclick="selectEmoji('🏃')">🏃</span>
+            <span class="emoji-item" onclick="selectEmoji('🏗️')">🏗️</span>
+            <span class="emoji-item" onclick="selectEmoji('🛡️')">🛡️</span>
+            <span class="emoji-item" onclick="selectEmoji('💡')">💡</span>
+            <span class="emoji-item" onclick="selectEmoji('⌨️')">⌨️</span>
+            <span class="emoji-item" onclick="selectEmoji('✨')">✨</span>
+            <span class="emoji-item" onclick="selectEmoji('🌿')">🌿</span>
+            <span class="emoji-item" onclick="selectEmoji('🎤')">🎤</span>
+            <span class="emoji-item" onclick="selectEmoji('👤')">👤</span>
+            <span class="emoji-item" onclick="selectEmoji('🌱')">🌱</span>
+            <span class="emoji-item" onclick="selectEmoji('💎')">💎</span>
+        </div>
+    </div>
+
+<footer class="site-footer">
+    <div class="footer-container">
+        <div class="footer-brand">
+            <span class="logo-text">PAHANPURI</span>
+            <p>전문직 리더들의 지적 연대와 나눔을 통해<br>사회에 선한 영향력을 전파하는 프리미엄 커뮤니티입니다.</p>
+            <div class="footer-sns" style="margin-top: 25px;">
+                <a href="#">B</a> <a href="#">I</a> <a href="#">Y</a>
+            </div>
+        </div>
+
+        <div class="footer-link-group">
+            <h4>QUICK LINKS</h4>
+            <ul>
+                <li><a href="about.html">소개 (About)</a></li>
+                <li><a href="members.html">회원 네트워크</a></li>
+                <li><a href="activities.html">활동 기록</a></li>
+                <li><a href="board.html">게시판</a></li>
+                <li><a href="contact.html">문의하기</a></li>
+            </ul>
+        </div>
+
+        <div class="footer-link-group">
+            <h4>CONTACT US</h4>
+            <ul style="color: rgba(255,255,255,0.5); font-size: 0.9rem; list-style: none;">
+                <li style="margin-bottom: 15px;">서울특별시 강남구 테헤란로 126<br>GT대공빌딩 4층</li>
+                <li>T. 010-6860-9680</li>
+                <li>E. dhlaw0816@gmail.com</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        <p>© 2026 PAHANPURI FOUNDATION. ALL RIGHTS RESERVED.</p>
+        <div style="display: flex; gap: 20px;">
+            <a href="#" style="color: inherit;">이용약관</a>
+            <a href="#" style="color: inherit; font-weight: 700;">개인정보처리방침</a>
+        </div>
+    </div>
+</footer>
+
+    <script>
+        // Firebase 설정 (index.html에서 추출)
+        const firebaseConfig = {
+            apiKey: "AIzaSyDDLZoC-p5m3IhoBNpwOARsL11omDYihLI",
+            authDomain: "pahanpuri-4f4e8.firebaseapp.com",
+            projectId: "pahanpuri-4f4e8",
+            storageBucket: "pahanpuri-4f4e8.firebasestorage.app",
+            messagingSenderId: "354388964063",
+            appId: "1:354388964063:web:336a267be4a343aae0ef6a",
+            databaseURL: "https://pahanpuri-4f4e8-default-rtdb.asia-southeast1.firebasedatabase.app"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        let docId = ""; // 기존 회원의 문서 ID 저장
+        let targetName = new URLSearchParams(window.location.search).get('name') || localStorage.getItem("pahanpuri_user_name");
+
+        async function initPage() {
+            if (!targetName) {
+                targetName = prompt("리더님의 성함을 입력해 주세요. 🌱");
+                if (!targetName) { location.href = "index.html"; return; }
+                localStorage.setItem("pahanpuri_user_name", targetName);
+            }
+            loadProfileData();
+        }
+
+        async function loadProfileData() {
+            try {
+                const qs = await db.collection("members").where("name", "==", targetName.trim()).get();
+                if (!qs.empty) {
+                    const doc = qs.docs[0];
+                    docId = doc.id; // 기존 카드 ID 획득
+                    const data = doc.data();
+                    
+                    document.getElementById('user-name').value = data.name;
+                    document.getElementById('user-career').value = data.career || "";
+                    document.getElementById('user-skill').value = data.skill || "서비스 기획";
+                    document.getElementById('user-contact').value = data.contact || "";
+                    document.getElementById('user-emoji').value = data.emoji || "👤";
+                    document.getElementById('display-emoji').innerText = data.emoji || "👤";
+                    
+                    document.getElementById('loading-box').style.display = 'none';
+                    document.getElementById('profile-form').style.display = 'block';
+                } else {
+                    alert("정보를 찾을 수 없습니다. 성함을 다시 확인하거나 AI 인터뷰를 완료해 주세요!");
+                    location.href = "index.html";
+                }
+            } catch (e) { alert("연동 중 오류가 발생했습니다."); }
+        }
+
+        async function saveProfile() {
+            if (!docId) return;
+            const btn = document.querySelector('.update-btn');
+            btn.innerText = "데이터 동기화 중...";
+            btn.disabled = true;
+
+            try {
+                await db.collection("members").doc(docId).update({
+                    career: document.getElementById('user-career').value,
+                    skill: document.getElementById('user-skill').value,
+                    contact: document.getElementById('user-contact').value,
+                    emoji: document.getElementById('user-emoji').value,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                alert("프로필이 최신화되었습니다! 🌿");
+                // 즉시 반영 로직: highlight 파라미터 전달
+                location.href = `members.html?highlight=${encodeURIComponent(targetName)}`;
+            } catch (e) { alert("업데이트 실패"); btn.innerText = "프로필 업데이트하기 🌱"; btn.disabled = false; }
+        }
+
+        /* 팝업 로직 */
+        function openEmojiModal() {
+            document.getElementById('emoji-modal').style.display = 'block';
+            document.getElementById('overlay').style.display = 'block';
+        }
+        function closeEmojiModal() {
+            document.getElementById('emoji-modal').style.display = 'none';
+            document.getElementById('overlay').style.display = 'none';
+        }
+        function selectEmoji(emoji) {
+            document.getElementById('user-emoji').value = emoji;
+            document.getElementById('display-emoji').innerText = emoji;
+            closeEmojiModal();
+        }
+
+        // 메뉴 열고 닫기 함수
+        function toggleMenu() {
+            const menu = document.getElementById('nav-menu');
+            const toggle = document.getElementById('mobile-menu');
+            // 배경 어둡게 처리를 위한 오버레이(필요 시)
+            menu.classList.toggle('active');
+            toggle.classList.toggle('active');
+        }
+
+        // 페이지 로드 시 이벤트 연결
+        window.onload = function() {
+            initPage(); // 기존 데이터 로드 함수
+            
+            // 햄버거 버튼 클릭 이벤트 연결
+            const menuBtn = document.getElementById('mobile-menu');
+            if (menuBtn) {
+                menuBtn.onclick = toggleMenu;
+            }
+        };
+
+        function accessMyPage() {
+            const name = prompt("성함을 입력해 주세요.");
+            if (name) location.href = `mypage.html?name=${encodeURIComponent(name.trim())}`;
+        }
+        </script>
+</body>
+</html>

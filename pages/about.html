@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>소개 | 파한뿌리 - 전문직 리더들의 나눔 공동체</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700&family=Pretendard:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        :root {
+            --primary: #2d5a27; /* 파한뿌리 딥그린 */
+            --secondary: #4CAF50;
+            --bg-light: #fbfaf8;
+            --text-main: #222;
+            --white: #ffffff;
+            --transition: all 0.5s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        * { -webkit-tap-highlight-color: transparent; }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Pretendard', sans-serif; 
+            color: var(--text-main); 
+            background-color: var(--bg-light);
+            line-height: 1.8; 
+            word-break: keep-all;
+            -webkit-text-size-adjust:none;
+        }
+
+        /* Navigation - 고급스러운 블러 처리 */
+        nav {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 8%; height: 90px; background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(20px); position: fixed; width: 100%; top: 0; z-index: 1000;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        .nav-logo { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 1.5rem; color: var(--primary); font-family: 'Noto Serif KR', serif; }
+        .nav-logo img { height: 50px; filter: contrast(1.1); }
+        .nav-menu { display: flex; gap: 35px; list-style: none; }
+        .nav-menu a { font-weight: 600; font-size: 0.95rem; color: #555; text-decoration: none; transition: var(--transition); }
+        /* nav-menu 안의 a 태그 중 active 클래스가 있는 경우 */
+.nav-menu a.active {
+    color: var(--primary) !important; /* 브랜드 색상으로 변경 */
+    font-weight: 800 !important;      /* 글씨를 아주 진하게 */
+    border-bottom: 2px solid var(--primary); /* 하단에 선을 추가해 강조 가능 */
+    padding-bottom: 5px;
+}
+        .nav-menu a:hover { color: var(--primary); }
+        /* 로고 링크의 밑줄 제거 */
+        .nav-logo {
+             text-decoration: none; /* 이 줄이 밑줄을 제거합니다 */
+        }
+
+        /* [고정] 사이드 설문 버튼 */
+        #fixed-survey-side {
+            position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 1500;
+            background: var(--primary); color: white; padding: 30px 12px;
+            writing-mode: vertical-rl; border-radius: 20px 0 0 20px;
+            cursor: pointer; font-weight: 700; letter-spacing: 2px;
+            box-shadow: -5px 0 20px rgba(0,0,0,0.1); transition: var(--transition);
+        }
+        #fixed-survey-side:hover { padding-right: 25px; background: var(--secondary); }
+
+        /* Hero - 텍스트 가독성 및 깊이감 강화 */
+        .about-hero {
+            position: relative; width: 100%; height: 75vh; margin-top: 90px;
+            display: flex; align-items: center; justify-content: center;
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.3)), 
+                        url('https://images.unsplash.com/photo-1521737604893-d14cc237f11d?q=80&w=2000') center/cover;
+        }
+        .hero-text { text-align: center; color: white; z-index: 2; padding: 0 20px; }
+        .hero-text .sub-title { font-weight: 700; color: var(--secondary); letter-spacing: 4px; display: block; margin-bottom: 15px; }
+        .hero-text h1 { font-family: 'Noto Serif KR', serif; font-size: clamp(2.2rem, 5vw, 3.8rem); line-height: 1.3; margin-bottom: 25px; }
+        .hero-text p { font-size: 1.25rem; font-weight: 300; opacity: 0.9; max-width: 800px; margin: 0 auto; }
+
+        /* Section Common */
+        section { padding: 140px 0; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+        .section-title { margin-bottom: 80px; text-align: center; }
+        .section-title h2 { font-family: 'Noto Serif KR', serif; font-size: 2.8rem; color: var(--primary); }
+
+        /* Story - 이미지와 텍스트의 조화 */
+        .story-section { background: var(--white); border-radius: 100px 100px 0 0; margin-top: -50px; position: relative; z-index: 5; }
+        .story-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 80px; align-items: center; }
+        .story-content blockquote {
+            font-family: 'Noto Serif KR', serif; font-size: 1.9rem; line-height: 1.5;
+            color: var(--primary); border-left: 6px solid var(--primary); padding-left: 35px; margin-bottom: 40px;
+        }
+        .story-content p { font-size: 1.15rem; color: #444; margin-bottom: 25px; }
+
+        /* Values - 모던한 카드 디자인 */
+        .values-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+        .value-card {
+            background: var(--bg-light); padding: 60px 40px; border-radius: 40px; text-align: center;
+            transition: var(--transition); border: 1px solid rgba(0,0,0,0.03);
+        }
+        .value-card:hover { transform: translateY(-15px); background: var(--white); box-shadow: 0 30px 60px rgba(0,0,0,0.08); }
+        .value-card .icon { font-size: 3.5rem; display: block; margin-bottom: 25px; }
+        .value-card h3 { font-size: 1.5rem; margin-bottom: 15px; color: var(--primary); }
+
+        /* Workgraphy - 숫자 강조형 레이아웃 */
+        .work-section { background: var(--primary); color: white; padding: 120px 0; }
+        .work-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+        .work-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .stat-card { background: rgba(255,255,255,0.08); padding: 50px 30px; border-radius: 30px; text-align: center; }
+        .stat-card strong { font-size: 3.5rem; color: var(--secondary); display: block; margin-bottom: 10px; }
+
+/* 1. 전체 위치: 오른쪽 구석으로 강제 고정 */
+#chatbot-wrapper {
+    position: fixed !important;
+    bottom: 60px !important;
+    right: 30px !important;
+    left: auto !important; /* 왼쪽으로 쏠리는 현상 원천 차단 */
+    width: 80px !important; 
+    z-index: 9999 !important;
+}
+
+/* 2. 런처 버튼: 중앙 겹침 방지 및 글자 표시 */
+#chatbot-launcher {
+    position: relative !important;
+    width: 80px !important;
+    height: 80px !important;
+    border-radius: 50% !important;
+    background: #fff !important;
+    border: 3px solid #4CAF50 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: visible !important;
+    cursor: pointer !important;
+    padding: 0 !important;
+}
+
+/* 3. 버튼 밑 CHATBOT 글자 */
+#chatbot-launcher::after {
+    content: 'CHATBOT' !important;
+    position: absolute !important;
+    bottom: -25px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    color: #2d5a27 !important;
+    white-space: nowrap !important;
+}
+
+/* 4. 채팅창: "요정도" 아담한 사이즈로 고정 (핵심) */
+#chatbot-window {
+    position: fixed !important;
+    bottom: 155px !important; /* 버튼 위 여백 */
+    right: 40px !important;
+    left: auto !important; /* 왼쪽 쏠림 방지 */
+    
+    /* 너비와 높이를 확 줄였습니다 */
+    width: 290px !important;  
+    height: 420px !important; 
+    
+    background: #fff !important;
+    border-radius: 20px !important;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1) !important;
+    display: none; 
+    flex-direction: column;
+    overflow: hidden !important;
+    z-index: 10000 !important;
+}
+
+/* 2. 전송 영역 레이아웃 최적화 (잘림 방지) */
+.chat-input-area {
+    display: flex !important;
+    padding: 12px !important;
+    background: #fff !important;
+    border-top: 1px solid #eee !important;
+    gap: 8px !important;
+    flex-shrink: 0 !important; /* 이 영역이 찌그러지지 않게 고정 */
+    align-items: center !important;
+}
+
+#user-input {
+    flex: 1 !important;
+    min-width: 0 !important; /* flex 박스 내에서 input 너비 버그 방지 */
+    padding: 10px 15px !important;
+    border: 1px solid #eee !important;
+    border-radius: 20px !important;
+    font-size: 14px !important;
+    outline: none !important;
+}
+
+.send-btn {
+    flex-shrink: 0 !important; /* 전송 버튼이 작아지지 않게 고정 */
+    background: var(--primary) !important;
+    color: #fff !important;
+    border: none !important;
+    padding: 10px 15px !important;
+    border-radius: 15px !important;
+    cursor: pointer !important;
+    font-weight: 700 !important;
+    white-space: nowrap !important; /* 글자 줄바꿈 방지 */
+}
+
+        .baby-pa { position: relative; width: 45px; height: 55px; }
+        .pa-leaf { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 14px; height: 24px; background: #2E7D32; border-radius: 50% 50% 10% 10%; }
+        .pa-body { position: absolute; bottom: 0; width: 40px; height: 38px; background: #fff; border: 3px solid #2E7D32; border-radius: 50%; left: 2.5px; }
+        .pa-eyes { position: absolute; top: 13px; left: 8px; width: 24px; display: flex; justify-content: space-around; }
+        .pa-eyes::after, .pa-eyes::before { content:''; width: 5px; height: 5px; background: #333; border-radius: 50%; }
+        .pa-blusher { position: absolute; top: 19px; left: 4px; width: 32px; display: flex; justify-content: space-between; }
+        .pa-blusher::after, .pa-blusher::before { content:''; width: 8px; height: 5px; background: #ffb6c1; border-radius: 50%; filter: blur(1.5px); opacity: 0.8; }
+        .pa-smile { position: absolute; bottom: 8px; left: 15px; width: 10px; height: 5px; border-bottom: 2.5px solid #333; border-radius: 0 0 10px 10px; }
+        .chat-header { background: var(--primary); color: #fff; padding: 20px; font-weight: 700; display: flex; justify-content: space-between; }
+        .chat-messages { flex: 1; padding: 20px; overflow-y: auto; background: #f9f9f9; display: flex; flex-direction: column; gap: 15px; font-size: 0.9rem; }
+        .bot-msg { background: #fff; padding: 12px 16px; border-radius: 20px 20px 20px 5px; align-self: flex-start; max-width: 85%; border: 1px solid #eee; }
+        .user-msg { background: var(--primary); color: #fff; padding: 12px 16px; border-radius: 20px 20px 5px 20px; align-self: flex-end; max-width: 85%; }
+
+
+/* --- High-End Quality Footer --- */
+        footer {
+            background: #111111; /* 깊이 있는 블랙 */
+            color: var(--secondary); /* 포인트 컬러 */
+            padding: 100px 8% 50px;
+            font-family: 'Pretendard', sans-serif;
+        }
+
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr; /* 레이아웃 분할 */
+            gap: 50px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 60px;
+        }
+
+        .footer-brand .logo-text {
+            font-family: 'Noto Serif KR', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: 4px;
+            color: var(--secondary); /* 포인트 컬러 */
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .footer-brand p {
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.6);
+            line-height: 1.8;
+            max-width: 350px;
+        }
+
+        .footer-link-group h4 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+            color: #fff;
+            position: relative;
+        }
+
+        .footer-link-group h4::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -8px;
+            width: 20px;
+            height: 2px;
+            background: var(--primary);
+        }
+
+        .footer-link-group ul li {
+            margin-bottom: 12px;
+        }
+
+        .footer-link-group ul li a {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+
+        .footer-link-group ul li a:hover {
+            color: var(--secondary);
+            padding-left: 5px;
+        }
+
+        .footer-bottom {
+            padding-top: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.3);
+            letter-spacing: 0.5px;
+        }
+
+        .footer-sns {
+            display: flex;
+            gap: 20px;
+        }
+
+        .footer-sns a {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            color: #fff;
+        }
+
+        .footer-sns a:hover {
+            background: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        @media (max-width: 992px) {
+            .footer-container {
+                grid-template-columns: 1fr 1fr;
+        }
+
+        @media (max-width: 768px) {
+            footer { padding: 80px 5% 40px; }
+            .footer-container { grid-template-columns: 1fr; gap: 40px; }
+            .footer-bottom { flex-direction: column; gap: 20px; text-align: center; }
+        }
+
+        /* [고정] 볼터치 아기 파 챗봇 */
+#chatbot-wrapper { 
+    position: fixed; 
+    bottom: 50px; /* 기존 30px -> 50px로 변경 */
+    right: 30px; 
+    z-index: 2000; 
+}
+
+/* 2. 런처 버튼: 내부 글자를 비우고 외부 글자만 보이게 설정 */
+#chatbot-launcher {
+    position: relative;
+    width: 85px; 
+    height: 85px; 
+    border-radius: 50%; 
+    background: #fff;
+    border: 3px solid #4CAF50; 
+    cursor: pointer; 
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    transition: var(--transition);
+    overflow: visible !important; /* 버튼 밖 영역 표시 허용 */
+}
+
+/* 3. 하단 CHATBOT 문구: 위치와 색상 고정 */
+#chatbot-launcher::after {
+    content: 'CHATBOT';
+    position: absolute;
+    bottom: -25px; /* 아이콘 하단 테두리 아래에 배치 */
+    left: 50%;
+    transform: translateX(-50%);
+    
+    /* 텍스트 스타일 */
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--primary); /* 메인 초록색 사용 */
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    font-family: 'Pretendard', sans-serif;
+    
+    /* 겹침 현상 방지 */
+    background: transparent;
+    pointer-events: none;
+}
+        .baby-pa { position: relative; width: 45px; height: 55px; }
+        .pa-leaf { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 14px; height: 24px; background: #2E7D32; border-radius: 50% 50% 10% 10%; }
+        .pa-body { position: absolute; bottom: 0; width: 40px; height: 38px; background: #fff; border: 3px solid #2E7D32; border-radius: 50%; left: 2.5px; }
+        .pa-eyes { position: absolute; top: 13px; left: 8px; width: 24px; display: flex; justify-content: space-around; }
+        .pa-eyes::after, .pa-eyes::before { content:''; width: 5px; height: 5px; background: #333; border-radius: 50%; }
+        .pa-blusher { position: absolute; top: 19px; left: 4px; width: 32px; display: flex; justify-content: space-between; }
+        .pa-blusher::after, .pa-blusher::before { content:''; width: 8px; height: 5px; background: #ffb6c1; border-radius: 50%; filter: blur(1.5px); opacity: 0.8; }
+        .pa-smile { position: absolute; bottom: 8px; left: 15px; width: 10px; height: 5px; border-bottom: 2.5px solid #333; border-radius: 0 0 10px 10px; }
+
+#chatbot-window {
+    position: fixed;
+    bottom: 110px; /* 런처 버튼과 겹치지 않게 간격 조정 */
+    right: 30px;
+    width: 360px;  /* 너무 크지도 작지도 않은 적당한 너비 */
+    height: 600px; /* 대화 흐름을 보기 좋은 높이 */
+    max-height: 70vh; /* 화면 높이의 70%를 넘지 않게 설정 */
+    background: #fff;
+    border-radius: 25px; /* 둥근 모서리로 부드러운 디자인 */
+    box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+    display: none; 
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 2001;
+    transition: all 0.3s ease;
+}
+        .chat-header { background: var(--primary); color: #fff; padding: 20px; font-weight: 700; display: flex; justify-content: space-between; }
+        .chat-messages { flex: 1; padding: 20px; overflow-y: auto; background: #f9f9f9; display: flex; flex-direction: column; gap: 15px; font-size: 0.95rem; }
+        .bot-msg { background: #fff; padding: 12px 16px; border-radius: 20px 20px 20px 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); align-self: flex-start; max-width: 85%; }
+        .user-msg { background: var(--primary); color: #fff; padding: 12px 16px; border-radius: 20px 20px 5px 20px; align-self: flex-end; max-width: 85%; }
+
+        /* 챗봇 입력창 영역 스타일 보완 (여기에 추가하세요) */
+        .chat-input-area {
+            padding: 15px;
+            display: flex;
+            gap: 8px;
+            border-top: 1px solid #eee;
+            background: #fff;
+        }
+        .chat-input-area input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            outline: none;
+            font-size: 0.9rem;
+        }
+        .chat-input-area button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0 15px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .chat-input-area button:hover {
+            background: var(--secondary);
+        }
+
+        /* 채팅창 메시지 박스 스크롤 및 레이아웃 수정 */
+        .chat-box {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f9f9f9;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        #chatbot-window { 
+        height: 60vh; /* 화면 높이의 60% 정도로 유연하게 조절 */
+        bottom: 80px;
+    }
+
+        /* Modal - 기초설문 */
+        #modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 3000; display: none; align-items: center; justify-content: center; backdrop-filter: blur(10px); }
+        .modal-card { background: #fff; padding: 50px; border-radius: 40px; width: 90%; max-width: 500px; }
+        .form-group { margin-bottom: 25px; }
+        .form-group label { display: block; font-weight: 700; margin-bottom: 10px; color: var(--primary); }
+        .form-group input { width: 100%; padding: 15px; border: 1px solid #ddd; border-radius: 15px; outline: none; }
+        .submit-btn { width: 100%; padding: 18px; background: var(--primary); color: white; border: none; border-radius: 15px; font-weight: 700; cursor: pointer; }
+                /* 설문 모달 및 챗봇 입력창 공통 */
+        .form-group input, 
+        .chat-input-area input, 
+        #survey-form textarea {
+            font-size: 16px !important; /* 모바일 자동 확대 방지 */
+        }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 992px) {
+            .story-grid, .work-grid, .values-grid { grid-template-columns: 1fr; }
+            .nav-menu { display: none; }
+        }
+
+        /* --- 모바일 레이아웃 최적화 --- */
+@media (max-width: 768px) {
+    /* 내비게이션 및 메뉴 */
+    nav { padding: 0 5%; height: 70px; }
+    .nav-logo img { height: 40px; }
+    .nav-logo span { font-size: 1.2rem; }
+
+@media (max-width: 768px) {
+    /* 네비게이션 높이 조정 */
+    nav { padding: 0 5%; height: 70px; }
+
+    /* 햄버거 버튼 모양 및 애니메이션 */
+    .menu-toggle {
+        display: block;
+        cursor: pointer;
+        z-index: 1001;
+    }
+    .bar {
+        display: block;
+        width: 25px;
+        height: 3px;
+        margin: 5px auto;
+        transition: all 0.3s ease-in-out;
+        background-color: var(--primary);
+    }
+
+    /* 메뉴가 X자로 변하는 효과 */
+    .menu-toggle.is-active .bar:nth-child(2) { opacity: 0; }
+    .menu-toggle.is-active .bar:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+    .menu-toggle.is-active .bar:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+    /* [중요] 아래로 열리는 메뉴 스타일 */
+    .nav-menu {
+        position: fixed;
+        top: 0;
+        right: -100%; /* 초기 상태: 화면 밖 */
+        width: 70%;
+        height: 100vh;
+        background: #ffffff;
+        padding: 100px 0 30px;
+        box-shadow: -10px 0 30px rgba(0,0,0,0.1);
+        transition: 0.5s cubic-bezier(0.165, 0.84, 0.44, 1);
+        z-index: 2050; 
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .nav-menu.active {
+        right: 0; /* 활성화 시 화면 진입 */
+    }
+
+    .nav-menu li {
+        margin: 0;
+        padding: 0;
+        text-align: center;
+        list-style: none;
+    }
+
+    .nav-menu li a {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-main);
+            padding: 10px 20px;
+        }
+
+    .nav-menu li a:hover {
+        background: rgba(45, 90, 39, 0.08);
+        color: var(--primary);
+    }
+
+    .nav-menu li:first-child a {
+        padding-top: 20px;
+    }
+
+    .nav-menu li:last-child a {
+        padding-bottom: 20px;
+    }
+}
+
+    #chatbot-window {
+        width: 300px;
+        height: 400px;
+        bottom: 90px;
+        right: 10px;
+    }
+}
+
+    /* 히어로 섹션 */
+    .about-hero { height: 60vh; margin-top: 70px; }
+    .hero-text h1 { font-size: 1.8rem; letter-spacing: -1px; }
+    .hero-text p { font-size: 1rem; line-height: 1.6; padding: 0 10px; }
+
+    /* 섹션 공통 패딩 줄임 */
+    section { padding: 80px 0; }
+
+    /* 스토리 섹션 */
+    .story-section { border-radius: 50px 50px 0 0; margin-top: -30px; }
+    .story-grid { gap: 40px; }
+    .story-content blockquote { font-size: 1.4rem; padding-left: 20px; }
+    /* 스토리 섹션 이미지 데코레이션 강화 */
+    .story-image img {
+        transition: var(--transition);
+        object-fit: cover;
+        height: auto /* 고정 높이를 주어 안정감 부여 */
+    }
+    .story-image:hover img {
+        transform: scale(1.02);
+        box-shadow: 40px 40px 0 var(--primary); /* 호버 시 색상 변화 */
+}
+
+    /* 가치 카드(Values) */
+    .values-grid { grid-template-columns: 1fr; gap: 20px; }
+    .value-card { padding: 40px 20px; }
+
+    /* 통계 섹션 (Workgraphy) */
+    .work-grid { gap: 40px; text-align: center; }
+    .work-stats { grid-template-columns: 1fr; }
+    .stat-card { padding: 30px; }
+
+    /* 챗봇 크기 조정 */
+    #chatbot-window { width: calc(100vw - 40px); right: -10px; height: 450px; }
+    #chatbot-launcher { width: 65px; height: 65px; bottom: 20px; right: 20px; }
+    .baby-pa { transform: scale(0.8); }
+}
+
+/* 햄버거 버튼 (HTML에 추가 필요) */
+.menu-toggle {
+    display: none;
+    flex-direction: column;
+    cursor: pointer;
+    gap: 5px;
+}
+.menu-toggle span {
+    width: 25px; height: 3px; background: var(--primary);
+    transition: 0.3s;
+}
+@media (max-width: 768px) {
+    .menu-toggle { display: flex; }
+}
+
+
+    </style>
+</head>
+<body>
+
+<nav>
+        <a href="index.html" class="nav-logo">
+            <img src="logo_1.png" alt="Logo">
+            <span>PAHANPURI</span>
+        </a>
+        <div class="menu-toggle" onclick="toggleMenu()">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <ul class="nav-menu" id="nav-menu">
+            <li><a href="index.html">홈</a></li>
+            <li><a href="about.html" class="active">소개 </a></li>
+            <li><a href="members.html">회원네트워크</a></li>
+            <li><a href="activities.html">활동기록</a></li>
+            <li><a href="board.html">게시판</a></li>
+            <li><a href="contact.html">문의하기</a></li>
+            <li>
+        <a href="mypage.html" style="background: #e8f5e9; color: #2d5a27; padding: 8px 18px; border-radius: 50px; font-weight: 700; text-decoration: none; border: 1px solid #c8e6c9;">
+            👤 정보관리
+        </a>
+    </li>
+        </ul>
+    </nav>
+
+    <header class="about-hero">
+        <div class="hero-text" data-aos="fade-up">
+            <span class="sub-title">Noblesse Oblige</span>
+            <h1>지성의 리더십,<br>따뜻한 나눔으로 완성되다</h1>
+            <p>파한뿌리는 각 분야 전문직 리더들의 지식과 경험을 바탕으로<br>사회적 책임을 실천하는 고품격 봉사 네트워크입니다.</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <section id="story" class="story-section">
+            <div class="story-grid">
+                <div class="story-content" data-aos="fade-right">
+                    <span style="color: var(--secondary); font-weight: 700; letter-spacing: 2px;">OUR ORIGIN</span>
+                    <blockquote style="margin-top: 20px;">
+                        "평생 인색했던 노파를 구원한 것은<br>그녀가 건넨 오직 한 뿌리의 파였습니다."
+                    </blockquote>
+                    <p>도스토옙스키의 소설 『까라마조프의 형제들』에서 영감을 얻은 <strong>파한뿌리</strong>는 2024년, 각 분야의 전문직 리더들이 뜻을 모아 설립되었습니다.</p>
+                    <p>우리는 거창한 명성보다 '지금 당장 내미는 작은 손길'이 가진 구원의 힘을 믿습니다. 바쁜 일상 속에서도 우리가 직접 현장을 찾는 이유입니다.</p>
+                </div>
+                <div class="story-image" data-aos="fade-left">
+                    <img src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?q=80&w=800" style="width: 100%; border-radius: 60px 5px; box-shadow: 30px 30px 0 var(--bg-light);">
+                </div>
+            </div>
+        </section>
+
+        <section id="values">
+            <div class="section-title" data-aos="fade-up">
+                <span style="color: var(--secondary); font-weight: 700; font-size: 0.9rem;">CORE VALUES</span>
+                <h2>파한뿌리가 지키는 원칙</h2>
+            </div>
+            <div class="values-grid">
+                <div class="value-card" data-aos="fade-up" data-aos-delay="100">
+                    <span class="icon">⚖️</span>
+                    <h3>노블레스 오블리주</h3>
+                    <p>사회로부터 받은 혜택을 책임감 있게 환원하며, 리더의 진정한 품격을 행동으로 보여줍니다.</p>
+                </div>
+                <div class="value-card" data-aos="fade-up" data-aos-delay="200">
+                    <span class="icon">🤝</span>
+                    <h3>직접 현장주의</h3>
+                    <p>단순한 기부를 넘어, 멤버들이 직접 연탄을 나르고 밥을 푸며 소외된 이웃의 눈을 맞춥니다.</p>
+                </div>
+                <div class="value-card" data-aos="fade-up" data-aos-delay="300">
+                    <span class="icon">🌱</span>
+                    <h3>지속 가능한 선행</h3>
+                    <p>일회성 행사가 아닌 정기적인 모임과 후원을 통해 실질적이고 꾸준한 변화를 만들어냅니다.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <section class="work-section">
+        <div class="container">
+            <div class="work-grid">
+                <div class="work-text" data-aos="fade-right">
+                    <h2 style="font-family:'Noto Serif KR'; font-size: 2.5rem; margin-bottom: 30px;">Professional<br>Workgraphy</h2>
+                    <p style="opacity: 0.8; font-size: 1.1rem; margin-bottom: 40px;">파한뿌리의 멤버들은 자신의 전문성(Work)을 나눔의 기록(Graphy)으로 연결합니다. 리더들의 치열한 삶의 궤적이 따뜻한 나눔의 역사와 만납니다.</p>
+                </div>
+                <div class="work-stats" data-aos="fade-left">
+                    <div class="stat-card"><strong>90+</strong><span>현재 활동 리더 수</span></div>
+                    <div class="stat-card"><strong>100%</strong><span>멤버 직접 참여율</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+<div id="chatbot-wrapper">
+    <div id="chatbot-window">
+        <div class="chat-header">
+            <span>뿌리 AI 🌱</span>
+            <span onclick="toggleChat()" style="cursor:pointer; font-size: 20px;">&times;</span>
+        </div>
+        <div class="chat-messages" id="chat-box">
+            <div class="bot-msg">안녕하세요 리더님! 무엇을 도와드릴까요?</div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="chat-input" placeholder="질문을 입력하세요..." onkeypress="if(event.keyCode==13) talk()">
+            <button class="send-btn" onclick="talk()">전송</button>
+        </div>
+    </div>
+    <button id="chatbot-launcher" onclick="toggleChat()">
+        <div class="baby-pa">
+            <div class="pa-leaf"></div>
+            <div class="pa-body">
+                <div class="pa-eyes"></div>
+                <div class="pa-blusher"></div>
+                <div class="pa-smile"></div>
+            </div>
+        </div>
+    </button>
+</div>
+
+
+<footer>
+        <div class="footer-container">
+            <div class="footer-brand" data-aos="fade-up">
+                <span class="logo-text">PAHANPURI</span>
+                <p>전문직 리더들의 지적 연대와 나눔을 통해<br>사회에 선한 영향력을 전파하는 프리미엄 커뮤니티입니다.</p>
+                <div class="footer-sns" style="margin-top: 25px;">
+                    <a href="#">B</a> <a href="#">I</a> <a href="#">Y</a> </div>
+            </div>
+
+            <div class="footer-link-group" data-aos="fade-up" data-aos-delay="100">
+                <h4>QUICK LINKS</h4>
+                <ul>
+                    <li><a href="about.html" class="active">소개 (About) </a></li>
+                    <li><a href="members.html">회원 네트워크</a></li>
+                    <li><a href="activities.html">활동 기록</a></li>
+                    <li><a href="board.html">게시판</a></li>
+                    <li><a href="contact.html">문의하기</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-link-group" data-aos="fade-up" data-aos-delay="200">
+                <h4>CONTACT US</h4>
+                <ul style="color: rgba(255,255,255,0.5); font-size: 0.9rem;">
+                    <li style="margin-bottom: 15px;">서울특별시 강남구 테헤란로 126<br>GT대공빌딩 4층</li>
+                    <li>T. 010-6860-9680</li>
+                    <li>E. dhlaw0816@gmail.com</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>© 2026 PAHANPURI FOUNDATION. ALL RIGHTS RESERVED.</p>
+            <div style="display: flex; gap: 20px;">
+                <a href="#" style="color: inherit;">이용약관</a>
+                <a href="#" style="color: inherit; font-weight: 700;">개인정보처리방침</a>
+            </div>
+        </div>
+    </footer>
+
+ <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+    // 1. AOS 초기화
+    AOS.init({ duration: 1000, once: true });
+
+    // 2. 모바일 메뉴 토글 로직
+    const menuToggle = document.getElementById('mobile-menu');
+    const navMenu = document.querySelector('.nav-menu');
+
+    if (menuToggle) {
+        menuToggle.addEventListener('click', () => {
+            navMenu.classList.toggle('active');
+            // 햄버거 애니메이션 효과
+            const spans = menuToggle.querySelectorAll('span');
+            spans[0].style.transform = navMenu.classList.contains('active') ? 'rotate(45deg) translate(5px, 6px)' : 'none';
+            spans[1].style.opacity = navMenu.classList.contains('active') ? '0' : '1';
+            spans[2].style.transform = navMenu.classList.contains('active') ? 'rotate(-45deg) translate(5px, -6px)' : 'none';
+        });
+    }
+
+    // 3. 챗봇 제어 (고정형)
+    function toggleChat() {
+        const win = document.getElementById('chatbot-window');
+        if (win) {
+            win.style.display = (win.style.display === 'flex') ? 'none' : 'flex';
+        }
+    }
+
+    function toggleMenu() {
+    const navMenu = document.getElementById('nav-menu');
+    const spans = document.querySelectorAll('.menu-toggle span');
+    
+    navMenu.classList.toggle('active');
+    
+    // 햄버거 버튼 애니메이션 (X자로 변신)
+    if (navMenu.classList.contains('active')) {
+        spans[0].style.transform = 'rotate(45deg) translate(5px, 5px)';
+        spans[1].style.opacity = '0';
+        spans[2].style.transform = 'rotate(-45deg) translate(7px, -7px)';
+    } else {
+        spans[0].style.transform = 'none';
+        spans[1].style.opacity = '1';
+        spans[2].style.transform = 'none';
+    }
+}
+
+    // 4. 모달 외부 클릭 시 닫기
+    window.onclick = function(event) {
+        const modal = document.getElementById('modal-overlay');
+        if (event.target == modal) {
+            modal.style.display = "none";
+        }
+    }
+        // 모달 제어 (수정됨)
+        function openModal() { 
+            document.getElementById('modal-overlay').style.display = 'flex'; 
+        }
+        function closeModal(e) { 
+            if(e.target === document.getElementById('modal-overlay')) {
+                document.getElementById('modal-overlay').style.display = 'none'; 
+            }
+        }
+    </script>
+
+    <!-- 기존 Firebase SDK (이미 있는 경우 중복 제거) -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+<!-- 공통 챗봇 스크립트 (반드시 Firebase SDK 다음에 로드) -->
+<script src="chatbot-common.js"></script>
+
+
+</body>
+</html>

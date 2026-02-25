@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>회원네트워크 | 파한뿌리 - 리더들의 연대</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700&family=Pretendard:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    
+    <style>
+        :root {
+            --primary: #2d5a27;
+            --secondary: #3e7a5a;
+            --bg-gray: #f8f9fa;
+            --text-main: #2d3436;
+            --text-sub: #636e72;
+            --white: #ffffff;
+            --transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        * { -webkit-tap-highlight-color: transparent; }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', sans-serif; color: var(--text-main); line-height: 1.6; background: var(--bg-gray); overflow-x: hidden; 
+            -webkit-text-size-adjust:none;}
+        a { text-decoration: none; color: inherit; }
+
+        nav { 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 0 8%; height: 90px; background: rgba(255, 255, 255, 0.98); 
+            backdrop-filter: blur(10px); position: fixed; width:100%; top: 0; z-index: 1000; 
+            border-bottom: 1px solid rgba(0,0,0,0.05); 
+        }
+        .nav-logo { display: flex; align-items: center; gap: 12px; font-family: 'Noto Serif KR', serif; font-weight: 700; font-size: 1.4rem; color: var(--primary); }
+        .nav-logo img { height: 45px; }
+        .nav-menu { display: flex; gap: 35px; list-style: none; }
+        .nav-menu a { font-weight: 600; color: var(--text-sub); transition: var(--transition); font-size: 0.95rem; }
+        .nav-menu a:hover { color: var(--primary); }
+        /* nav-menu 안의 a 태그 중 active 클래스가 있는 경우 */
+.nav-menu a.active {
+    color: var(--primary) !important; /* 브랜드 색상으로 변경 */
+    font-weight: 800 !important;      /* 글씨를 아주 진하게 */
+    border-bottom: 2px solid var(--primary); /* 하단에 선을 추가해 강조 가능 */
+    padding-bottom: 5px;
+}
+
+/* 1. 상단 헤더 가림 방지 (네비게이션 높이 고려) */
+.sub-header {
+    background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+    padding: 180px 20px 80px !important; /* 상단 여백을 180px로 고정 */
+    text-align: center;
+    position: relative;
+    z-index: 1;
+}
+
+        .sub-header span { color: var(--primary); font-weight: 800; letter-spacing: 2px; font-size: 0.9rem; }
+        .sub-header h2 { font-family: 'Noto Serif KR', serif; font-size: 3rem; color: var(--primary); margin-top: 15px; }
+        
+        /* container 여백 조정 */
+        .container {
+            max-width: 1200px;
+            margin: 40px auto; /* 상하 여백 조정 */
+            padding: 0 24px;
+            min-height: auto; /* 높이 강제 제한 해제 */
+        }        
+
+
+/* --- 필터바: 하이엔드 가로 스크롤 레이아웃 --- */
+.filter-bar {
+    display: flex !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+    margin: 20px 0 40px 0 !important;
+    flex-wrap: nowrap !important; /* 절대 줄바꿈 금지 (푸터 가림 방지 핵심) */
+    overflow-x: auto !important; /* 가로 스크롤 강제 */
+    padding: 10px 10px 20px 10px !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; /* 파이어폭스 스크롤바 숨기기 */
+}
+
+/* 필터바에 아주 얇은 스크롤바 표시 (사용자 힌트) */
+.filter-bar::-webkit-scrollbar {
+    height: 4px;
+}
+.filter-bar::-webkit-scrollbar-thumb {
+    background: rgba(45, 90, 39, 0.2);
+    border-radius: 10px;
+}
+
+.filter-btn {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    padding: 10px 22px;
+    background: white;
+    border: 2px solid #e0e0e0;
+    border-radius: 25px;
+    font-weight: 600;
+    transition: all 0.3s;
+    cursor: pointer; /* 추가 */
+}
+
+/* ✅ 이 부분 추가 */
+.filter-btn.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+.filter-btn:hover {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+    transform: translateY(-2px);
+}
+        .member-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+            padding-bottom: 100px !important;
+            margin-bottom: 50px !important;
+        }
+
+        .member-card {
+            background: var(--white);
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            transition: var(--transition);
+            cursor: pointer;
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+        .member-card:hover { 
+            transform: translateY(-15px); 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1); 
+        }
+
+        .member-img-wrap {
+            width: 100%; height: 200px; background: #f1f4f6;
+            display: flex; align-items: center; justify-content: center; font-size: 4rem;
+            transition: var(--transition);
+            position: relative;
+        }
+        .member-card:hover .member-img-wrap { background: #eef7f2; }
+        
+        .new-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #ff6b6b;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        
+        .member-info { padding: 30px; }
+        .job-tag { 
+            display: inline-block; padding: 5px 12px; 
+            background: rgba(45, 90, 39, 0.1); color: var(--primary); 
+            border-radius: 8px; font-size: 0.75rem; font-weight: 700; 
+            margin-bottom: 15px; 
+        }
+        .member-info h3 { 
+            font-family: 'Noto Serif KR', serif; 
+            font-size: 1.4rem; margin-bottom: 10px; 
+            color: #1a1a1a; 
+        }
+        .member-info p { 
+            font-size: 0.95rem; color: var(--text-sub); 
+            line-height: 1.5; 
+        }
+        .member-date {
+            font-size: 0.75rem;
+            color: #999;
+            margin-top: 10px;
+            border-top: 1px solid #f0f0f0;
+            padding-top: 10px;
+        }
+
+        /* 로딩 스피너 */
+        .loading {
+            text-align: center;
+            padding: 60px;
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* 빈 상태 */
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: var(--text-sub);
+        }
+        .empty-state svg {
+            width: 150px;
+            height: 150px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        #right-survey-btn {
+            position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 1500;
+            background: var(--primary); color: white; padding: 30px 14px;
+            writing-mode: vertical-rl; border-radius: 20px 0 0 20px;
+            cursor: pointer; font-weight: 600; font-size: 1rem; letter-spacing: 3px;
+            box-shadow: -5px 0 20px rgba(0,0,0,0.15); transition: 0.3s;
+        }
+        #right-survey-btn:hover { padding-right: 20px; }
+
+        /* Chatbot - 게시판과 동일하게 통일 */
+#chatbot-wrapper { 
+    position: fixed; 
+    bottom: 50px; /* 기존 30px -> 50px로 변경 */
+    right: 30px; 
+    z-index: 2000; 
+}
+
+/* 2. 런처 버튼: 내부 글자를 비우고 외부 글자만 보이게 설정 */
+#chatbot-launcher {
+    position: relative;
+    width: 85px; 
+    height: 85px; 
+    border-radius: 50%; 
+    background: #fff;
+    border: 3px solid #4CAF50; 
+    cursor: pointer; 
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    transition: var(--transition);
+    overflow: visible !important; /* 버튼 밖 영역 표시 허용 */
+}
+
+/* 3. 하단 CHATBOT 문구: 위치와 색상 고정 */
+#chatbot-launcher::after {
+    content: 'CHATBOT';
+    position: absolute;
+    bottom: -25px; /* 아이콘 하단 테두리 아래에 배치 */
+    left: 50%;
+    transform: translateX(-50%);
+    
+    /* 텍스트 스타일 */
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--primary); /* 메인 초록색 사용 */
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    font-family: 'Pretendard', sans-serif;
+    
+    /* 겹침 현상 방지 */
+    background: transparent;
+    pointer-events: none;
+}
+        
+        .baby-pa { position: relative; width: 45px; height: 55px; }
+        .pa-leaf { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 14px; height: 24px; background: #2E7D32; border-radius: 50% 50% 10% 10%; }
+        .pa-body { position: absolute; bottom: 0; width: 40px; height: 38px; background: #fff; border: 3px solid #2E7D32; border-radius: 50%; left: 2.5px; }
+        .pa-eyes { position: absolute; top: 13px; left: 8px; width: 24px; display: flex; justify-content: space-around; }
+        .pa-eyes::after, .pa-eyes::before { content:''; width: 5px; height: 5px; background: #333; border-radius: 50%; }
+        .pa-blusher { position: absolute; top: 19px; left: 4px; width: 32px; display: flex; justify-content: space-between; }
+        .pa-blusher::after, .pa-blusher::before { content:''; width: 8px; height: 5px; background: #ffb6c1; border-radius: 50%; filter: blur(1.5px); opacity: 0.8; }
+        .pa-smile { position: absolute; bottom: 8px; left: 15px; width: 10px; height: 5px; border-bottom: 2.5px solid #333; border-radius: 0 0 10px 10px; }
+        
+       #chatbot-window {
+    position: fixed;
+    bottom: 110px; /* 런처 버튼과 겹치지 않게 간격 조정 */
+    right: 30px;
+    width: 360px;  /* 너무 크지도 작지도 않은 적당한 너비 */
+    height: 600px; /* 대화 흐름을 보기 좋은 높이 */
+    max-height: 70vh; /* 화면 높이의 70%를 넘지 않게 설정 */
+    background: #fff;
+    border-radius: 25px; /* 둥근 모서리로 부드러운 디자인 */
+    box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+    display: none; 
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 2001;
+    transition: all 0.3s ease;
+}
+        .chat-header { background: var(--primary); color: #fff; padding: 20px; font-weight: 700; display: flex; justify-content: space-between; }
+        .chat-box { flex: 1; padding: 20px; overflow-y: auto; background: #f9f9f9; display: flex; flex-direction: column; gap: 15px; }
+        .bot-msg { background: #fff; padding: 12px 16px; border-radius: 20px 20px 20px 5px; align-self: flex-start; box-shadow: 0 2px 5px rgba(0,0,0,0.05); font-size: 0.9rem; }
+        .user-msg { background: var(--primary); color: #fff; padding: 12px 16px; border-radius: 20px 20px 5px 20px; align-self: flex-end; font-size: 0.9rem; }
+        .chat-input-area { padding: 15px; border-top: 1px solid #eee; display: flex; gap: 10px; background: #fff; }
+        .chat-input-area input { flex: 1; border: none; outline: none; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }  
+
+/* --- 상세 정보 모달 전체 배경 --- */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.75); /* 조금 더 깊이감 있게 수정 */
+    z-index: 2000;
+    justify-content: center;
+    align-items: center;
+    backdrop-filter: blur(8px); /* 블러 강도를 높여 고급스럽게 */
+}
+
+/* 모달이 활성화되었을 때 */
+.modal-overlay.active {
+    display: flex !important;
+    visibility: visible;
+}
+
+/* 모달 본체 박스 */
+.modal-content {
+    background: rgb(255, 255, 255);
+    width: 90%;
+    max-width: 1000px;
+    max-height: 95vh;
+    border-radius: 35px; /* 더 둥글고 부드러운 곡선 */
+    overflow: hidden; /* 헤더의 배경색이 곡선을 따라가도록 */
+    position: relative;
+    transform: translateY(30px);
+    transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+    box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+    border: none;
+    overflow-y: auto;
+}
+
+.modal-overlay.active .modal-content {
+    transform: translateY(0);
+}
+
+/* --- 모달 헤더: 그라데이션 업그레이드 --- */
+.modal-header {
+    height: 250px; 
+    background: linear-gradient(145deg, var(--primary), #64ac86); /* 깊이감 있는 그린 */
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: white; position: relative;
+}
+
+.modal-close {
+    position: absolute; top: 20px; right: 25px; font-size: 1.8rem;
+    color: rgba(255,255,255,0.8); cursor: pointer; z-index: 10;
+    transition: 0.3s;
+}
+.modal-close:hover { color: white; transform: rotate(90deg); }
+
+/* --- 모달 바디 레이아웃 --- */
+.modal-body { padding: 30px 40px 40px; }
+.modal-emoji { font-size: 4.5rem; margin-bottom: 10px; filter: drop-shadow(0 5px 10px rgba(0,0,0,0.1)); }
+.modal-name { font-family: 'Noto Serif KR', serif; font-size: 1.8rem; margin-bottom: 8px; font-weight: 700; }
+.modal-tag { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); padding: 4px 14px; border-radius: 20px; font-size: 0.85rem; letter-spacing: -0.5px; }
+
+/* --- 정보 섹션 고도화 --- */
+.info-section { margin-top: 25px; border-bottom: 1px solid #f0f0f0; padding-bottom: 15px; }
+.info-section:last-child { border-bottom: none; }
+
+.info-label { font-weight: 800; color: var(--primary); font-size: 0.85rem; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+
+/* [하이라이트] 연락처 전용 스타일 */
+.contact-section {
+    background: #f8fbf8;
+    padding: 15px 20px;
+    border-radius: 18px;
+    border: 1px solid #e8f0e8;
+    margin-top: 20px;
+}
+.contact-section .info-value {
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin-bottom: 0;
+}
+
+.info-value { font-size: 1rem; color: #444; line-height: 1.7; margin-bottom: 10px; word-break: keep-all; }
+
+/* 인터뷰 한마디 스타일 */
+.interview-box {
+    background: #fafafa;
+    padding: 15px;
+    border-radius: 12px;
+    font-style: italic;
+    color: #666;
+    border-left: 3px solid #ddd;
+}
+        /* --- High-End Quality Footer --- */
+/* ========================================
+   HIGH-END QUALITY FOOTER (완전 수정본)
+   ======================================== */
+/* ========================================
+   HIGH-END QUALITY FOOTER (완전 수정본)
+   ======================================== */
+/* ========================================
+   FOOTER - 공통 및 웹(PC) 레이아웃
+   ======================================== */
+footer {
+    background: #111111;
+    color: #ffffff;
+    padding: 100px 8% 50px;
+    font-family: 'Pretendard', sans-serif;
+    clear: both;
+    position: relative;
+    z-index: 100;
+}
+
+.footer-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr; /* 가로 3단 구성 */
+    gap: 50px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 60px;
+}
+
+.footer-brand .logo-text {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: 4px;
+    color: var(--secondary);
+    margin-bottom: 20px;
+    display: block;
+}
+
+.footer-brand p {
+    font-size: 0.95rem;
+    color: rgba(255, 255, 255, 0.6);
+    line-height: 1.8;
+    max-width: 350px;
+}
+
+.footer-link-group h4 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 25px;
+    color: #fff;
+    position: relative;
+}
+
+.footer-link-group h4::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -8px;
+    width: 20px;
+    height: 2px;
+    background: var(--primary);
+}
+
+.footer-link-group ul { list-style: none; }
+.footer-link-group ul li { margin-bottom: 12px; }
+.footer-link-group ul li a {
+    color: rgba(255, 255, 255, 0.5);
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: var(--transition);
+}
+
+.footer-link-group ul li a:hover {
+    color: var(--secondary);
+    padding-left: 5px;
+}
+
+.footer-bottom {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding-top: 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.3);
+}
+
+/* SNS 버튼 */
+.footer-sns {
+    display: flex;
+    gap: 20px;
+}
+
+.footer-sns a {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.05);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+    color: #fff;
+}
+
+.footer-sns a:hover {
+    background: var(--primary);
+    transform: translateY(-3px);
+}
+
+/* 모바일 반응형 */
+@media (max-width: 992px) {
+    .footer-container {
+        grid-template-columns: 1fr 1fr !important;
+    }}
+
+ /* --- 모바일 최적화 (768px 이하) --- */
+        @media (max-width: 768px) {
+            /* 1. 상단 네비게이션 최적화 */
+            nav { padding: 0 5%; height: 70px; }
+            .nav-logo { font-size: 1.1rem; }
+            .nav-logo img { height: 35px; }
+
+
+            /* 2. 헤더 텍스트 크기 조정 */
+            .sub-header { padding: 140px 20px 60px !important; }
+            .sub-header h2 { font-size: 2.2rem !important; }
+
+            /* 3. 그리드 및 카드 조정 */
+            .container { margin: 30px auto; padding: 0 20px; }
+            .member-grid { 
+                grid-template-columns: 1fr; /* 모바일은 무조건 한 줄로 크게 */
+                gap: 20px; 
+            }
+            .member-grid { padding-bottom: 120px; }
+            
+            /* 4. 필터 바 스크롤 처리 */
+            .filter-bar {
+                justify-content: flex-start; /* 왼쪽 정렬 */
+                overflow-x: auto; /* 가로 스크롤 허용 */
+                white-space: nowrap;
+                padding-bottom: 10px;
+                flex-wrap: nowrap; /* 줄바꿈 방지 */
+                -webkit-overflow-scrolling: touch;
+            }
+            .filter-btn { flex: 0 0 auto; font-size: 0.85rem; padding: 8px 16px; }
+
+            .search-container {
+                flex-direction: column; /* 세로로 나열 */
+                gap: 8px !important;
+                margin-bottom: 25px !important;
+            }
+
+            #search-type {
+                width: 100%; /* 드롭다운 가로 꽉 차게 */
+                padding: 8px 12px !important;
+                font-size: 14px;
+            }
+
+            #member-search {
+                padding: 10px 15px !important;
+                font-size: 14px;
+            }
+
+            .search-container button {
+                padding: 5px 12px !important;
+                font-size: 13px;
+            }
+
+            /* 5. 챗봇 및 사이드 버튼 조정 */
+            #right-survey-btn { font-size: 0.8rem; padding: 20px 10px; }
+            #chatbot-launcher { width: 65px; height: 65px; bottom: 20px; right: 20px; }
+            .baby-pa { transform: scale(0.7); }
+
+            
+            /* 6. 모달(상세프로필) 최적화 */
+            .modal-content { width: 95%; max-height: 85vh; overflow-y: auto; }
+            .modal-header { height: 160px; }
+            .modal-emoji { font-size: 3.5rem; }
+            .modal-name { font-size: 1.5rem; }
+        }
+        /* 모바일 메뉴바 스타일 */
+@media screen and (max-width: 768px) {
+    /* 기존 코드 */
+    .process-grid { grid-template-columns: 2,1fr;  gap: 12px; padding: 15px;}
+    .hero-content h1 { font-size: 2.5rem; }
+
+    /* 네비게이션 높이 조정 */
+    nav { 
+        padding: 0 5%; 
+        height: 70px; 
+    }
+
+    /* 햄버거 버튼 표시 및 스타일 */
+    .menu-toggle {
+            display: block !important; /* none을 해제 */
+            cursor: pointer;
+            z-index: 2100; /* 챗봇보다 높거나 같게 */
+        }
+    
+    .bar {
+        display: block;
+        width: 25px;
+        height: 3px;
+        margin: 5px auto;
+        transition: all 0.3s ease-in-out;
+        background-color: var(--primary);
+    }
+
+@media (max-width: 768px) {
+/* 네비게이션 메뉴 슬라이드 설정 */
+    .nav-menu {
+        position: fixed;
+        top: 0;
+        right: -100%; /* 초기 상태: 화면 밖 */
+        width: 70%;
+        height: 100vh;
+        background: #ffffff;
+        padding: 100px 0 30px;
+        box-shadow: -10px 0 30px rgba(0,0,0,0.1);
+        transition: 0.5s cubic-bezier(0.165, 0.84, 0.44, 1);
+        z-index: 2050; 
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .nav-menu.active {
+        right: 0; /* 활성화 시 화면 진입 */
+    }
+
+    /* 햄버거 -> X 애니메이션 (index.html과 동일) */
+    .menu-toggle.active .bar:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+    .menu-toggle.active .bar:nth-child(2) { opacity: 0; transform: translateX(20px); }
+    .menu-toggle.active .bar:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+}
+
+    .nav-menu li {
+        margin: 0;
+        padding: 0;
+        text-align: center;
+        list-style: none;
+    }
+
+    .nav-menu li a {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-main);
+            padding: 10px 20px;
+        }
+
+    .nav-menu li a:hover {
+        background: rgba(45, 90, 39, 0.08);
+        color: var(--primary);
+    }
+
+    /* 첫 번째와 마지막 항목에 여백 추가 */
+    .nav-menu li:first-child a {
+        padding-top: 20px;
+    }
+
+    .nav-menu li:last-child a {
+        padding-bottom: 20px;
+    }
+
+    .footer-container {
+        display: flex !important; /* Grid 해제 */
+        flex-direction: column !important; /* 세로 나열 */
+        gap: 40px !important;
+        text-align: center !important; /* 중앙 정렬 */
+        padding-bottom: 40px !important;
+    }
+
+    .footer-brand, .footer-link-group {
+        display: flex;
+        flex-direction: column;
+        align-items: center; /* 내부 요소들 중앙 정렬 */
+    }
+
+    .footer-brand p {
+        margin: 15px auto !important;
+    }
+
+    .footer-link-group h4::after {
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+    }
+
+    .footer-bottom {
+        flex-direction: column !important;
+        gap: 15px !important;
+        text-align: center;
+        padding-top: 30px;
+
+    .footer-sns {
+        justify-content: center;
+    }}}
+
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="index.html" class="nav-logo">
+        <img src="logo_1.png" alt="Logo">
+        <span>PAHANPURI</span>
+    </a>
+    <div class="menu-toggle" id="mobile-menu">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+    </div>
+    <ul class="nav-menu" id="nav-menu">
+        <li><a href="index.html">홈</a></li>
+        <li><a href="about.html">소개</a></li>
+        <li><a href="members.html" class="active">회원네트워크</a></li>
+        <li><a href="activities.html">활동기록</a></li>
+        <li><a href="board.html">게시판</a></li>
+        <li><a href="contact.html">문의하기</a></li>
+            <li>
+        <a href="mypage.html" style="background: #e8f5e9; color: #2d5a27; padding: 8px 18px; border-radius: 50px; font-weight: 700; text-decoration: none; border: 1px solid #c8e6c9;">
+            👤 정보관리
+        </a>
+    </li>
+    </ul>
+</nav>
+
+    <header class="sub-header">
+        <div class="container">
+            <span>PAHANPURI LEADERS</span>
+            <h2>전문가 네트워크</h2>
+            <p style="margin-top:20px; color:var(--text-sub); font-size: 1.1rem;">사회 각 분야에서 선한 영향력을 실천하는 리더들의 연대입니다.</p>
+        </div>
+    </header>
+
+<div class="container">
+    <div class="filter-bar" style="overflow-x: auto; white-space: nowrap; padding-bottom: 10px;">
+        <button class="filter-btn active" onclick="filterMembers('all')">전체보기</button>
+        <button class="filter-btn" onclick="filterMembers('new')">신규가입</button>
+        <button class="filter-btn" onclick="filterMembers('법률')">법률/공익</button>
+        <button class="filter-btn" onclick="filterMembers('경영')">경영/마케팅</button>
+        <button class="filter-btn" onclick="filterMembers('의료')">의료/보건</button>
+        <button class="filter-btn" onclick="filterMembers('교육')">교육/컨설팅</button>
+        <button class="filter-btn" onclick="filterMembers('IT')">IT/기술</button>
+        <button class="filter-btn" onclick="filterMembers('언론')">언론/작가</button>
+        <button class="filter-btn" onclick="filterMembers('엔터')">엔터/공연/예술</button>
+        <button class="filter-btn" onclick="filterMembers('광고')">광고/디자인</button>
+        <button class="filter-btn" onclick="filterMembers('미용')">미용/패션</button>
+        <button class="filter-btn" onclick="filterMembers('체육')">체육/건강</button>
+        <button class="filter-btn" onclick="filterMembers('건설')">건설/부동산</button>
+        <button class="filter-btn" onclick="filterMembers('군인')">군인/경찰</button>
+        <button class="filter-btn" onclick="filterMembers('기타')">기타</button>
+    </div>
+
+    <div class="search-container" style="max-width: 600px; margin: 0 auto 40px; display: flex; gap: 10px; padding: 0 10px;">
+    <select id="search-type" style="padding: 10px 15px; border-radius: 12px; border: 2px solid #e0e0e0; font-family: inherit; font-weight: 600; color: var(--text-main); outline: none;">
+        <option value="name">이름으로 검색</option>
+        <option value="surname">성으로 검색</option>
+    </select>
+    <div style="flex: 1; position: relative; display: flex; align-items: center;">
+        <input type="text" id="member-search" placeholder="검색어를 입력하세요..." 
+               style="width: 100%; padding: 12px 20px; border-radius: 12px; border: 2px solid #e0e0e0; outline: none; transition: 0.3s;"
+               onkeyup="if(event.keyCode==13) executeSearch()">
+        <button onclick="executeSearch()" 
+                style="position: absolute; right: 10px; background: var(--primary); color: white; border: none; padding: 6px 15px; border-radius: 8px; cursor: pointer; font-weight: 600;">
+            검색
+        </button>
+    </div>
+</div>
+
+        <div id="loading" class="loading" style="display: none;">
+            <div class="spinner"></div>
+            <p>회원 정보를 불러오는 중...</p>
+        </div>
+
+        <div class="member-grid" id="member-grid">
+            </div>
+        </div>
+
+<div id="chatbot-wrapper">
+        <div id="chatbot-window">
+            <div class="chat-header"><span>뿌리 AI 🌱</span><span onclick="toggleChat()" style="cursor:pointer">&times;</span></div>
+            <div class="chat-box" id="chat-box">
+                <div class="bot-msg">안녕하세요 리더님! 회원네트워크에서 궁금한 점이 있으신가요?</div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="chat-input" placeholder="질문을 입력하세요..." onkeypress="if(event.keyCode==13) talk()">
+                <button onclick="talk()" style="background:var(--primary); color:#fff; border:none; padding:5px 15px; border-radius:8px; cursor:pointer;">전송</button>
+            </div>
+        </div>
+        <button id="chatbot-launcher" onclick="toggleChat()">
+            <div class="baby-pa">
+                <div class="pa-leaf"></div>
+                <div class="pa-body"><div class="pa-eyes"></div><div class="pa-blusher"></div><div class="pa-smile"></div></div>
+            </div>
+        </button>
+    </div>
+
+
+<footer class="site-footer">
+    <div class="footer-container">
+        <div class="footer-brand">
+            <span class="logo-text">PAHANPURI</span>
+            <p>전문직 리더들의 지적 연대와 나눔을 통해<br>사회에 선한 영향력을 전파하는 프리미엄 커뮤니티입니다.</p>
+            <div class="footer-sns" style="margin-top: 25px;">
+                <a href="#">B</a> <a href="#">I</a> <a href="#">Y</a>
+            </div>
+        </div>
+
+        <div class="footer-link-group">
+            <h4>QUICK LINKS</h4>
+            <ul>
+                <li><a href="about.html">소개 (About)</a></li>
+                <li><a href="members.html">회원 네트워크</a></li>
+                <li><a href="activities.html">활동 기록</a></li>
+                <li><a href="board.html">게시판</a></li>
+                <li><a href="contact.html">문의하기</a></li>
+            </ul>
+        </div>
+
+        <div class="footer-link-group">
+            <h4>CONTACT US</h4>
+            <ul style="color: rgba(255,255,255,0.5); font-size: 0.9rem; list-style: none;">
+                <li style="margin-bottom: 15px;">서울특별시 강남구 테헤란로 126<br>GT대공빌딩 4층</li>
+                <li>T. 010-6860-9680</li>
+                <li>E. dhlaw0816@gmail.com</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        <p>© 2026 PAHANPURI FOUNDATION. ALL RIGHTS RESERVED.</p>
+        <div style="display: flex; gap: 20px;">
+            <a href="#" style="color: inherit;">이용약관</a>
+            <a href="#" style="color: inherit; font-weight: 700;">개인정보처리방침</a>
+        </div>
+    </div>
+</footer>
+
+    <script>
+        // 챗봇 열기/닫기
+        function toggleChat() { 
+            const win = document.getElementById('chatbot-window');
+            win.style.display = (win.style.display === 'flex') ? 'none' : 'flex';
+        }
+
+
+        // 대화하기 (게시판과 동일한 로직)
+        function talk() {
+            const input = document.getElementById('chat-input');
+            const box = document.getElementById('chat-box');
+            if(!input.value.trim()) return;
+
+            // 사용자 메시지 표시
+            const uMsg = document.createElement('div'); 
+            uMsg.className = "user-msg"; 
+            uMsg.innerText = input.value;
+            box.appendChild(uMsg); 
+
+            const question = input.value;
+            input.value = ''; 
+            box.scrollTop = box.scrollHeight;
+
+            // 봇 응답 (0.6초 뒤)
+            setTimeout(() => {
+                const bMsg = document.createElement('div'); 
+                bMsg.className = "bot-msg";
+                
+                // 간단한 조건부 답변 추가 (회원네트워크 맞춤형)
+                let reply = "리더님, 원하시는 리더님의 정보는 상세 프로필 모달을 통해 확인하실 수 있습니다! 🌱";
+                if(question.includes('변호사')) reply = "소혜림 변호사님은 파한뿌리 법률 자문을 담당하고 계십니다.";
+                else if(question.includes('신규')) reply = "상단 필터에서 '신규가입' 버튼을 누르시면 최근 합류하신 리더님들을 보실 수 있어요!";
+                
+                bMsg.innerText = reply;
+                box.appendChild(bMsg); 
+                box.scrollTop = box.scrollHeight;
+            }, 600);
+        }
+    </script>
+
+<div id="memberModal" class="modal-overlay" onclick="closeModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <span class="modal-close" onclick="closeModal()">&times;</span>
+        
+        <div class="modal-header">
+            <div class="modal-emoji" id="m-emoji">👤</div>
+            <h2 class="modal-name" id="m-name">리더 성함</h2>
+            <span class="modal-tag" id="m-tag">전문 분야</span>
+        </div>
+
+        <div class="modal-body">
+            <div class="info-section">
+                <span class="info-label">📧 이메일 및 연락처</span>
+                <div class="info-value" id="m-contact">등록된 연락처가 없습니다.</div>
+            </div>
+
+            <div class="info-section">
+                <span class="info-label">🌱 현재 활동 및 경력</span>
+                <div class="info-value career-text" id="m-career">등록된 정보가 없습니다.</div>
+            </div>
+
+            <div class="info-section">
+                <span class="info-label">✨ 전문 분야 / 기술</span>
+                <div class="info-value" id="m-skill">등록된 정보가 없습니다.</div>
+            </div>
+
+            <div class="info-section">
+                <span class="info-label">💬 인터뷰 기록 및 한마디</span>
+                <div class="info-value interview-quote" id="m-interview">진행된 기록이 없습니다.</div>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <p>파한뿌리 리더 네트워크는 서로의 성장을 응원합니다. 🌱</p>
+        </div>
+    </div>
+</div>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script src="script.js"></script>
+
+<script>
+    // 1. Firebase 설정
+    const firebaseConfig = {
+        apiKey: "AIzaSyDDLZoC-p5m3IhoBNpwOARsL11omDYihLI",
+        authDomain: "pahanpuri-4f4e8.firebaseapp.com",
+        databaseURL: "https://pahanpuri-4f4e8-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "pahanpuri-4f4e8",
+        storageBucket: "pahanpuri-4f4e8.firebasestorage.app",
+        messagingSenderId: "354388964063",
+        appId: "1:354388964063:web:336a267be4a343aae0ef6a",
+        measurementId: "G-S9DBC6B206"
+    };
+
+    if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+    }
+    const db = firebase.firestore();
+
+document.addEventListener('DOMContentLoaded', function() {
+    const menuToggle = document.getElementById('mobile-menu');
+    const navMenu = document.getElementById('nav-menu');
+
+    if (menuToggle && navMenu) {
+        // 1. 햄버거 클릭 시 메뉴 열기/닫기
+        menuToggle.onclick = function(e) {
+            e.stopPropagation();
+            menuToggle.classList.toggle('active'); // active로 통일
+            navMenu.classList.toggle('active');
+
+            // 메뉴 열릴 때 본문 스크롤 방지
+            document.body.style.overflow = navMenu.classList.contains('active') ? 'hidden' : 'auto';
+        };
+
+        // 2. 메뉴 링크 클릭 시 메뉴 닫기
+        document.querySelectorAll('.nav-menu a').forEach(link => {
+            link.addEventListener('click', () => {
+                menuToggle.classList.remove('active');
+                navMenu.classList.remove('active');
+                document.body.style.overflow = 'auto';
+            });
+        });
+
+        // 3. 메뉴 바깥 클릭 시 닫기
+        document.addEventListener('click', (e) => {
+            if (!navMenu.contains(e.target) && !menuToggle.contains(e.target)) {
+                menuToggle.classList.remove('active');
+                navMenu.classList.remove('active');
+                document.body.style.overflow = 'auto';
+            }
+        });
+    }
+});
+
+let membersData = []; // 1. 전역 변수로 선언 (챗봇이 참조함)
+
+function loadMembers() {
+    const grid = document.getElementById('member-grid');
+    
+    // onSnapshot을 사용하므로 실시간으로 데이터가 바뀔 때마다 실행됩니다.
+    db.collection("members").onSnapshot((snapshot) => {
+        console.log("현재 DB 데이터 개수:", snapshot.size);
+        grid.innerHTML = ''; 
+        membersData = []; // 데이터를 새로 받을 때마다 배열 초기화
+        
+        if (snapshot.empty) {
+            grid.innerHTML = '<p>데이터가 없습니다.</p>';
+            return;
+        }
+
+        snapshot.docs.forEach((doc, index) => {
+            const data = { id: doc.id, ...doc.data() };
+            membersData.push(data); // 2. 실시간 데이터를 전역 변수에 저장
+            createMemberCard(data, index);
+        });
+
+        // 3. 카드가 모두 생성된 후 애니메이션 효과 새로고침
+        if (typeof AOS !== 'undefined') {
+            setTimeout(() => { AOS.refresh(); }, 100); 
+        }
+    });
+}
+
+// members.html의 createMemberCard 함수 내부를 이렇게 수정해 보세요
+function createMemberCard(member, index) {
+    const grid = document.getElementById('member-grid');
+    const card = document.createElement('div');
+    card.className = 'member-card';
+    card.setAttribute('data-category', member.skill || '기타'); // 이 줄 추가!
+    
+    // 테스트를 위해 AOS 속성을 잠시 주석 처리하거나 제거해 봅니다.
+    // card.setAttribute('data-aos', 'fade-up');
+    
+    // 강제로 보이게 설정
+    card.style.opacity = "1";
+    card.style.display = "block";
+    card.style.visibility = "visible";
+
+    card.innerHTML = `
+        <div class="member-img-wrap">${member.emoji || '👤'}</div>
+        <div class="member-info">
+            <span class="job-tag">${member.skill || '전문가'}</span>
+            <h3>${member.name}</h3>
+            <p>${member.career || '파한뿌리 회원'}</p>
+        </div>
+    `;
+
+    card.onclick = () => openModal(member); 
+    grid.appendChild(card);
+}
+
+function openModal(data) {
+    // 기본 정보 매핑
+    document.getElementById('m-name').innerText = data.name || '이름 없음';
+    document.getElementById('m-emoji').innerText = data.emoji || '👤';
+    document.getElementById('m-tag').innerText = data.skill || '분야 미정';
+    
+    // ✅ 연락처 필드 안전 처리
+    const contactElement = document.getElementById('m-contact');
+    if (contactElement) {
+        contactElement.innerText = data.contact || "연락처 정보가 등록되지 않았습니다.";
+    }
+    
+    // 상세 정보 매핑
+    document.getElementById('m-career').innerText = data.career || "등록된 경력 정보가 없습니다.";
+    document.getElementById('m-skill').innerText = data.skill;
+    document.getElementById('m-interview').innerText = data.interview || "아직 기록된 인터뷰가 없습니다.";
+
+    // 모달 표시
+    const modal = document.getElementById('memberModal');
+    modal.classList.add('active');  // ✅ 클래스 방식으로 변경
+    modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+}
+
+
+// 모든 닫기 기능을 하나로 통합
+function closeModal() {
+    const modal = document.getElementById('memberModal');
+    if (modal) {
+        modal.classList.remove('active'); // active 클래스 제거
+        modal.style.display = 'none';    // 확실히 숨기기 위해 추가
+    }
+    document.body.style.overflow = 'auto'; // 스크롤 복구
+}
+// 페이지 로드 시 시작
+window.onload = loadMembers;
+
+
+// 5. 필터링 기능 수정본
+function filterMembers(category) {
+    // 1. [추가] 필터 클릭 시 검색창 글자 지우기 (검색과 필터 충돌 방지)
+    const searchInput = document.getElementById('member-search');
+    if (searchInput) {
+        searchInput.value = '';
+    }
+
+    const cards = document.querySelectorAll('.member-card');
+    const emptyState = document.getElementById('empty-state');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    
+    // 1. 버튼 활성화 상태 관리 개선
+    filterBtns.forEach(btn => {
+        btn.classList.remove('active');
+        // 클릭된 버튼의 onclick 속성에 해당 category가 포함되어 있는지 확인하여 활성화
+        if (btn.getAttribute('onclick').includes(`'${category}'`)) {
+            btn.classList.add('active');
+        }
+    });
+    
+    let visibleCount = 0;
+    
+    cards.forEach(card => {
+        // 데이터 저장 시 skill(category) 필드에 저장된 값을 가져옴
+        const cardCategory = card.getAttribute('data-category') || "";
+        const hasNew = card.querySelector('.new-badge');
+        
+        let show = false;
+        
+        if (category === 'all') {
+            show = true;
+        } else if (category === 'new') {
+            show = !!hasNew;
+        } else {
+            // [중요] 드롭다운 value값과 데이터가 정확히 일치하는지 확인
+            // includes를 사용하면 '법률' 필터가 '법률/공익' 데이터를 모두 잡을 수 있어 안전합니다.
+            show = cardCategory.includes(category);
+        }
+
+        card.style.display = show ? 'block' : 'none';
+        if(show) {
+            visibleCount++;
+            // AOS 애니메이션 재트리거를 위한 클래스 처리 (선택사항)
+            card.classList.remove('aos-animate'); 
+        }
+    });
+    
+    // 2. 결과 없음 표시
+    if (emptyState) {
+        emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
+    }
+
+    // 3. AOS 라이브러리 새로고침 (카드가 나타날 때 애니메이션 적용)
+    setTimeout(() => { 
+        if (typeof AOS !== 'undefined') {
+            AOS.refreshHard(); // 레이아웃 변화를 강제로 새로고침
+        } 
+    }, 100);
+}
+
+    // 6. 고정형 챗봇 기능
+    function toggleChat() { 
+        const win = document.getElementById('chatbot-window');
+        if(win) win.style.display = (win.style.display === 'flex') ? 'none' : 'flex';
+    }
+
+
+    // 6-1. 검색 실행 함수 (추가)
+function executeSearch() {
+    const searchType = document.getElementById('search-type').value; // name 또는 surname
+    const keyword = document.getElementById('member-search').value.trim(); // 검색어
+    const cards = document.querySelectorAll('.member-card');
+    let visibleCount = 0;
+
+    cards.forEach(card => {
+        const nameElement = card.querySelector('h3');
+        if (!nameElement) return;
+        
+        const name = nameElement.innerText;
+        let isMatch = false;
+
+        if (keyword === "") {
+            isMatch = true; // 검색어가 없으면 모두 보여줌
+        } else if (searchType === 'name') {
+            if (name.includes(keyword)) isMatch = true;
+        } else if (searchType === 'surname') {
+            if (name.startsWith(keyword)) isMatch = true;
+        }
+
+        card.style.display = isMatch ? 'block' : 'none';
+        if (isMatch) visibleCount++;
+    });
+
+    // 결과 없음 처리
+    const emptyState = document.getElementById('empty-state');
+    if (emptyState) {
+        emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
+        emptyState.innerHTML = `<p>'${keyword}'에 대한 검색 결과가 없습니다. 🌱</p>`;
+    }
+
+    // 애니메이션 새로고침
+    if (typeof AOS !== 'undefined') {
+        AOS.refresh();
+    }
+}
+
+    // 7. 유틸리티 함수
+    function isRecentMember(createdAt) {
+        if (!createdAt) return false;
+        const memberDate = createdAt.toDate ? createdAt.toDate() : new Date(createdAt);
+        const diffDays = Math.ceil(Math.abs(new Date() - memberDate) / (1000 * 60 * 60 * 24));
+        return diffDays <= 7;
+    }
+
+    function formatDate(createdAt) {
+        if (!createdAt) return '알 수 없음';
+        const date = createdAt.toDate ? createdAt.toDate() : new Date(createdAt);
+        return `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, '0')}.${String(date.getDate()).padStart(2, '0')}`;
+    }
+
+    async function deleteMember(docId, name) {
+        if (confirm(`${name} 리더님의 정보를 영구 삭제하시겠습니까?`)) {
+            try {
+                await db.collection("members").doc(docId).delete();
+                alert("삭제되었습니다.");
+            } catch (e) { alert("삭제 실패: " + e.message); }
+        }
+    }
+
+
+// 스크립트 가장 하단에 추가
+window.onload = function() {
+    loadMembers(); // 기존 멤버 로드 함수
+    AOS.init({ duration: 1000, once: true });
+
+    // [추가] 하이라이트 연동 로직
+    const params = new URLSearchParams(window.location.search);
+    const highlightName = params.get('highlight');
+
+    if (highlightName) {
+        // 데이터가 로딩될 때까지 약간의 지연 시간을 줍니다 (데이터 양에 따라 조절)
+        setTimeout(() => {
+            const cards = document.querySelectorAll('.member-card');
+            let found = false;
+
+            cards.forEach(card => {
+                // 카드 내부에 이름이 포함되어 있는지 확인
+                if (card.querySelector('h3').innerText.trim() === highlightName) {
+                    // 1. 해당 카드로 부드럽게 스크롤
+                    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    
+                    // 2. 시각적 강조 효과 (테두리 반짝임 등)
+                    card.style.border = "3px solid var(--primary)";
+                    card.style.boxShadow = "0 0 20px rgba(45, 90, 39, 0.3)";
+                    
+                    // 3. 자동으로 상세 모달창 열기
+                    // 기존에 작성하신 showMemberDetail 함수를 호출합니다.
+                    // Firebase에서 해당 데이터를 다시 찾거나, 카드 클릭 이벤트를 발생시킵니다.
+                    card.click(); 
+                    
+                    found = true;
+                }
+            });
+
+            if(found) {
+                console.log(`${highlightName} 리더님 정보가 연동되었습니다. 🌱`);
+            }
+        }, 1000); // 1초 정도 대기 후 실행
+    }
+};
+
+</script>
+
+    
+    <div id="memberModal" class="modal-overlay" onclick="closeModal()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <span class="modal-close" onclick="closeModal()">&times;</span>
+            <div class="modal-header">
+                <div class="modal-emoji" id="m-emoji">👤</div>
+                <h2 class="modal-name" id="m-name">이름</h2>
+                <span class="modal-tag" id="m-tag">분야</span>
+            </div>
+            <div class="modal-body">
+                <div class="info-section">
+                    <span class="info-label">현재 활동 및 경력</span>
+                    <div class="info-value" id="m-career">정보를 불러오는 중...</div>
+                </div>
+                <div class="info-section">
+                    <span class="info-label">전문 분야 / 기술</span>
+                    <div class="info-value" id="m-skill">정보를 불러오는 중...</div>
+                </div>
+                <div class="info-section">
+                    <span class="info-label">인터뷰 기록 및 한마디</span>
+                    <div class="info-value" id="m-interview">진행된 기록이 없습니다.</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <p style="font-size:0.85rem; color:#999;">파한뿌리 리더 네트워크는 서로의 성장을 응원합니다. 🌱</p>
+            </div>
+        </div>
+    </div>
+
+<!-- 공통 챗봇 스크립트 (반드시 Firebase SDK 다음에 로드) -->
+<script src="chatbot-common.js"></script>
+
+</body>
+</html>
